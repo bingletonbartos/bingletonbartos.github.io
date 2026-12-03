@@ -1,0 +1,259 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 16% 3%;
+    --foreground: 40 14% 92%;
+    --card: 240 12% 6%;
+    --card-foreground: 40 14% 92%;
+    --popover: 240 12% 6%;
+    --popover-foreground: 40 14% 92%;
+    --primary: 353 78% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 8% 12%;
+    --secondary-foreground: 40 14% 92%;
+    --muted: 240 8% 11%;
+    --muted-foreground: 240 6% 63%;
+    --accent: 44 62% 52%;
+    --accent-foreground: 240 16% 4%;
+    --destructive: 0 74% 44%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 8% 16%;
+    --input: 240 8% 16%;
+    --ring: 353 78% 42%;
+    --radius: 0.35rem;
+    --chart-1: 353 78% 42%;
+    --chart-2: 44 62% 52%;
+    --chart-3: 200 40% 45%;
+    --chart-4: 280 35% 55%;
+    --chart-5: 25 80% 55%;
+    --font-heading: 'Anton', 'Impact', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Anton', 'Impact', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sidebar-background: 240 12% 6%;
+    --sidebar-foreground: 40 14% 92%;
+    --sidebar-primary: 353 78% 42%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 8% 12%;
+    --sidebar-accent-foreground: 40 14% 92%;
+    --sidebar-border: 240 8% 16%;
+    --sidebar-ring: 353 78% 42%;
+  }
+
+  .dark {
+    --background: 240 16% 3%;
+    --foreground: 40 14% 92%;
+    --card: 240 12% 6%;
+    --card-foreground: 40 14% 92%;
+    --popover: 240 12% 6%;
+    --popover-foreground: 40 14% 92%;
+    --primary: 353 78% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 8% 12%;
+    --secondary-foreground: 40 14% 92%;
+    --muted: 240 8% 11%;
+    --muted-foreground: 240 6% 63%;
+    --accent: 44 62% 52%;
+    --accent-foreground: 240 16% 4%;
+    --destructive: 0 74% 44%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 8% 16%;
+    --input: 240 8% 16%;
+    --ring: 353 78% 42%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+  }
+
+  ::selection {
+    background: #b8122b;
+    color: #fff;
+  }
+}
+
+@layer utilities {
+  .grain-overlay {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+
+  .text-stroke {
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.22);
+    color: transparent;
+  }
+
+  .hud-panel {
+    background: rgba(8, 8, 12, 0.62);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  42% { opacity: 1; }
+  44% { opacity: 0.35; }
+  46% { opacity: 1; }
+  71% { opacity: 1; }
+  73% { opacity: 0.6; }
+  75% { opacity: 1; }
+}
+
+.animate-flicker {
+  animation: flicker 7s infinite steps(1, end);
+}
+
+@keyframes jumpscare-zoom {
+  0% { transform: scale(1.02); filter: brightness(0.4) contrast(1.4); }
+  18% { transform: scale(1.45); filter: brightness(1.3) contrast(1.6); }
+  100% { transform: scale(1.6); filter: brightness(1) contrast(1.4); }
+}
+
+.jumpscare-zoom {
+  animation: jumpscare-zoom 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes jumpscare-shake {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-9px, 6px); }
+  20% { transform: translate(8px, -7px); }
+  30% { transform: translate(-7px, -5px); }
+  40% { transform: translate(6px, 8px); }
+  50% { transform: translate(-5px, 4px); }
+  60% { transform: translate(4px, -3px); }
+  70% { transform: translate(-3px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  90% { transform: translate(-1px, 1px); }
+}
+
+.jumpscare-shake {
+  animation: jumpscare-shake 0.55s steps(2, end) 2;
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+.animate-float-slow {
+  animation: float-slow 9s ease-in-out infinite;
+}
+/* The face is original vector artwork so the scare does not depend on remote art assets. */
+.jumpscare-screen {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(88, 8, 18, 0.58), transparent 46%),
+    #030306;
+  animation: jumpscare-background 1.7s steps(2, end) both, jumpscare-screen-shake 0.72s steps(2, end) 0.03s 2 both;
+}
+.jumpscare-static,
+.jumpscare-vignette,
+.jumpscare-scanlines,
+.jumpscare-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.jumpscare-static {
+  opacity: 0.13;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
+  mix-blend-mode: screen;
+  animation: jumpscare-noise 0.11s steps(2, end) infinite;
+}
+.jumpscare-vignette {
+  z-index: 2;
+  background: radial-gradient(ellipse at center, transparent 24%, rgba(0,0,0,.28) 53%, #000 100%);
+}
+.jumpscare-face-wrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 500px;
+  animation: jumpscare-camera 1.45s cubic-bezier(.08,.76,.15,1) both;
+}
+.jumpscare-face {
+  width: min(112vw, 112vh);
+  height: min(112vw, 112vh);
+  overflow: visible;
+  filter: drop-shadow(0 20px 70px rgba(0,0,0,.9)) contrast(1.18) saturate(.72);
+  transform-origin: 50% 44%;
+  animation: jumpscare-face-lunge 1.45s cubic-bezier(.06,.78,.11,1) both;
+}
+.jumpscare-scanlines {
+  z-index: 3;
+  opacity: .24;
+  background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0,0,0,.5) 4px 5px);
+  mix-blend-mode: multiply;
+}
+.jumpscare-flash {
+  z-index: 4;
+  opacity: 0;
+  background: #e9e0d6;
+}
+.is-flashing .jumpscare-flash { animation: jumpscare-whiteflash .18s steps(2,end) both; }
+.jumpscare-caption {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  margin: 0;
+  color: #fff;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(12px, 2vw, 20px);
+  font-weight: 900;
+  letter-spacing: .62em;
+  text-shadow: 0 0 18px #ba001d, 0 4px 30px #000;
+  animation: jumpscare-caption 1.45s both;
+}
+@keyframes jumpscare-camera {
+  0% { transform: scale(.52) translateY(16vh); filter: blur(12px); }
+  12% { transform: scale(1.12) translateY(0); filter: blur(0); }
+  18% { transform: scale(1.04) translateY(-1vh); }
+  100% { transform: scale(1.24) translateY(-1vh); }
+}
+@keyframes jumpscare-face-lunge {
+  0% { transform: scale(.72) rotate(-2deg); }
+  11% { transform: scale(1.17) rotate(2deg); }
+  17% { transform: scale(1.08) rotate(-1deg); }
+  35% { transform: scale(1.24) rotate(.7deg); }
+  100% { transform: scale(1.3) rotate(0); }
+}
+@keyframes jumpscare-background {
+  0%, 12% { filter: brightness(.3) contrast(1.6); }
+  13%, 18% { filter: brightness(1.8) contrast(1.7); }
+  19%, 100% { filter: brightness(.8) contrast(1.3); }
+}
+@keyframes jumpscare-whiteflash { 0% { opacity: .94; } 100% { opacity: 0; } }
+@keyframes jumpscare-noise { 0% { transform: translate(0,0); } 25% { transform: translate(-3%,2%); } 50% { transform: translate(2%,-2%); } 75% { transform: translate(2%,3%); } 100% { transform: translate(-2%,-1%); } }
+@keyframes jumpscare-caption { 0%, 10% { opacity: 0; transform: scale(.6); } 14% { opacity: 1; transform: scale(1.08); } 25%, 100% { opacity: .86; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .jumpscare-screen, .jumpscare-face-wrap, .jumpscare-face, .jumpscare-caption,
+  .jumpscare-static, .jumpscare-flash { animation-duration: .2s !important; }
+}
+
+@keyframes jumpscare-screen-shake {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  12% { transform: translate(-11px, 7px) rotate(-.5deg); }
+  24% { transform: translate(9px, -8px) rotate(.6deg); }
+  36% { transform: translate(-7px, -4px) rotate(-.3deg); }
+  48% { transform: translate(8px, 6px) rotate(.4deg); }
+  60% { transform: translate(-5px, 4px) rotate(-.2deg); }
+  72% { transform: translate(4px, -3px) rotate(.1deg); }
+}

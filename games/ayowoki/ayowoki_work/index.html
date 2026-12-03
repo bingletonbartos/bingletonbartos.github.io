@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AYOWOKI — Escape the Hotel</title>
+    <meta name="description" content="A first-person horror escape game. Find three keys, hide under the furniture, whistle to lure him away, and get out of the hotel." />
+    <meta name="theme-color" content="#06060a" />
+    <meta property="og:title" content="AYOWOKI — Escape the Hotel" />
+    <meta property="og:description" content="A first-person horror escape game. Find three keys, stay quiet, and get out of the hotel before he hears you." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="color:#ddd;font-family:sans-serif;padding:2rem">AYOWOKI needs JavaScript (and WebGL) to run.</p>
+    </noscript>
+
+    <!--
+      No build step, no server: this page works opened from disk (file://) or on any static host.
+      Pages are routed by URL hash (#/ and #/play). three.js is loaded first as a classic script, then app.js.
+    -->
+    <script>
+      (function () {
+        var V = "0.171.0";
+        var sources = [
+          "vendor/three.cjs",
+          "https://cdn.jsdelivr.net/npm/three@" + V + "/build/three.cjs",
+          "https://unpkg.com/three@" + V + "/build/three.cjs",
+        ];
+
+        function load(src, ok, fail) {
+          var s = document.createElement("script");
+          s.src = src;
+          s.onload = ok;
+          s.onerror = function () {
+            s.parentNode && s.parentNode.removeChild(s);
+            fail();
+          };
+          document.head.appendChild(s);
+        }
+
+        function start() {
+          function loadApp() {
+            load("app.js", function () {}, function () {
+              document.getElementById("root").innerHTML =
+                '<p style="color:#ddd;font-family:sans-serif;padding:2rem">Could not load app.js. Keep index.html, app.js and styles.css in the same folder.</p>';
+            });
+          }
+          load("lowcrawl.js", loadApp, loadApp);
+        }
+
+        function tryThree(i) {
+          if (i >= sources.length) {
+            // The landing page still works; the game shows a message explaining that the 3D engine is missing.
+            window.THREE = undefined;
+            delete window.exports;
+            return start();
+          }
+          // three.cjs is a CommonJS build: it fills an `exports` object, which we then expose as window.THREE.
+          window.exports = {};
+          load(
+            sources[i],
+            function () {
+              window.THREE = window.exports;
+              delete window.exports;
+              start();
+            },
+            function () {
+              tryThree(i + 1);
+            }
+          );
+        }
+
+        tryThree(0);
+      })();
+    </script>
+  </body>
+</html>

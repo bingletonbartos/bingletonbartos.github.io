@@ -49,10 +49,13 @@
         }
 
         function start() {
-          load("app.js", function () {}, function () {
-            document.getElementById("root").innerHTML =
-              '<p style="color:#ddd;font-family:sans-serif;padding:2rem">Could not load app.js. Keep index.html, app.js and styles.css in the same folder.</p>';
-          });
+          function loadApp() {
+            load("app.js", function () {}, function () {
+              document.getElementById("root").innerHTML =
+                '<p style="color:#ddd;font-family:sans-serif;padding:2rem">Could not load app.js. Keep index.html, app.js and styles.css in the same folder.</p>';
+            });
+          }
+          load("lowcrawl.js", loadApp, loadApp);
         }
 
         function tryThree(i) {

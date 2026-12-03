@@ -50,8 +50,12 @@ function makeLimb(parent, side, frontZ, isArm, upperMat, lowerMat, handMat, shoe
       add(foot, finger, handMat, [0.105, -0.018, -0.035 + i * 0.022]);
     }
   } else {
-    add(foot, sphere, shoeMat, [0.065, -0.026, 0.018], [0.14, 0.052, 0.078]);
-    add(foot, new THREE.BoxGeometry(0.16, 0.055, 0.16), shoeMat, [0.09, -0.04, 0.035]);
+    add(foot, sphere, handMat, [0.045, -0.01, 0.015], [0.09, 0.035, 0.065]);
+    const toeClaw = new THREE.ConeGeometry(0.016, 0.1, 7);
+    toeClaw.rotateX(PI / 2);
+    for (let i = 0; i < 3; i++) {
+      add(foot, toeClaw, shoeMat, [0.015 + i * 0.03, -0.014, 0.052]);
+    }
   }
 
   upper.userData.elbow = lower;
@@ -149,9 +153,9 @@ function makeSkinMaps() {
   const ctx = canvas.getContext("2d");
   if (!ctx) return {};
   const gradient = ctx.createLinearGradient(0, 0, 0, 256);
-  gradient.addColorStop(0, "#7d89a6");
-  gradient.addColorStop(0.5, "#98a2bd");
-  gradient.addColorStop(1, "#727e9b");
+  gradient.addColorStop(0, "#55564f");
+  gradient.addColorStop(0.5, "#918a78");
+  gradient.addColorStop(1, "#62665b");
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 512, 256);
   for (let i = 0; i < 360; i++) {
@@ -160,8 +164,8 @@ function makeSkinMaps() {
     const radius = 2 + random() * 9;
     const alpha = 0.025 + random() * 0.075;
     ctx.fillStyle = random() > 0.5
-      ? `rgba(220,226,246,${alpha})`
-      : `rgba(30,34,58,${alpha})`;
+      ? `rgba(218,207,181,${alpha})`
+      : `rgba(29,34,30,${alpha})`;
     ctx.beginPath();
     ctx.ellipse(x, y, radius, radius * (0.45 + random() * 0.8), random() * PI, 0, PI * 2);
     ctx.fill();
@@ -233,9 +237,9 @@ function makeCurve(parent, points, radius, mat) {
 }
 
 function buildFace(head) {
-  const skin = material(0x8d99b4, 0.62);
+  const skin = material(0x77796a, 0.78);
   const dark = material(0x14040a, 0.92);
-  const eyeWhite = material(0xd9d9ce, 0.32);
+  const eyeWhite = material(0xbfc0a7, 0.42);
   const iris = material(0xd31620, 0.26, { emissive: 0x5b0008, emissiveIntensity: 1.0 });
   const pupil = material(0x080206, 0.24);
   const lip = material(0x674653, 0.5);
@@ -319,7 +323,7 @@ function buildFace(head) {
 
 function buildHair(head) {
   const locks = [];
-  const hairMat = material(0x11131a, 0.78);
+  const hairMat = material(0x090a0b, 0.94);
   const strandGeo = new THREE.CylinderGeometry(1, 1, 1, 6);
   for (let i = 0; i < 22; i++) {
     const theta = 0.24 + ((i * 0.618034) % 1) * 1.35;
@@ -375,48 +379,33 @@ export function buildAyowoki() {
   const model = new THREE.Group();
   pivot.add(model);
 
-  const jacket = material(0x2b2e39, 0.91);
-  const jacketShade = material(0x20232d, 0.9);
-  const pants = material(0x242731, 0.9);
-  const tan = material(0xc2a17b, 0.72);
-  const glove = material(0xdce4ef, 0.58);
-  const shoe = material(0x090b10, 0.56);
-  const seam = material(0x484b57, 0.96);
-  const buttons = material(0xa58f71, 0.72);
+  const hideTexture = makeSkinMaps();
+  const hide = new THREE.MeshStandardMaterial({
+    color: 0x8a8775,
+    map: hideTexture.map,
+    bumpMap: hideTexture.bumpMap,
+    bumpScale: 0.05,
+    roughness: 0.96,
+  });
+  const hideShade = material(0x55574d, 0.98);
+  const claw = material(0x353a32, 0.82);
+  const bone = material(0x918a74, 0.8);
 
   const torso = new THREE.Group();
   torso.position.set(0, 0.55, 0);
   torso.rotation.x = -0.055;
   model.add(torso);
-  add(torso, makeTorsoGeometry(), jacket);
-  const seamPoints = [];
-  for (let i = 0; i <= 24; i++) {
-    const z = -0.48 + 0.91 * i / 24;
-    const section = torsoSection(z);
-    const y = section.cy + 0.018;
-    const x = section.rx * Math.sqrt(Math.max(0.05, 1 - ((y - section.cy) / section.ry) ** 2)) + 0.002;
-    seamPoints.push([x, y, z]);
-  }
-  makeCurve(torso, seamPoints, 0.0035, seam);
-  for (let i = 0; i < 6; i++) {
-    const z = -0.36 + i * 0.145;
-    const section = torsoSection(z);
-    add(torso, new THREE.SphereGeometry(0.012, 10, 8), buttons,
-      [section.rx * 0.94 + 0.003, section.cy - section.ry * 0.88, z], [1, 0.85, 0.55]);
-  }
-  add(torso, new THREE.BoxGeometry(0.02, 0.02, 0.3), tan, [0.02, -0.03, 0.59]);
+  add(torso, makeTorsoGeometry(), hide);
 
-  const collar = add(model, new THREE.TorusGeometry(0.085, 0.017, 8, 20), tan, [0, 0.56, 0.66]);
-  collar.rotation.x = PI / 2;
   const neckGeo = new THREE.CylinderGeometry(0.06, 0.065, 0.25, 12);
   neckGeo.rotateX(PI / 2);
-  add(model, neckGeo, material(0x8994ad, 0.6), [0, 0.56, 0.76]);
+  add(model, neckGeo, hideShade, [0, 0.56, 0.76]);
 
   const arms = [];
   const legs = [];
   for (const side of [-1, 1]) {
-    arms.push(makeLimb(model, side, 0.43, true, jacket, jacketShade, glove, shoe));
-    legs.push(makeLimb(model, side, -0.45, false, pants, pants, glove, shoe));
+    arms.push(makeLimb(model, side, 0.43, true, hide, hideShade, claw, bone));
+    legs.push(makeLimb(model, side, -0.45, false, hideShade, hideShade, claw, bone));
   }
 
   const head = new THREE.Group();

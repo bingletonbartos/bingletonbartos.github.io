@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import GameStage from "./GameStage";
 import Hud from "./Hud";
 import Overlay from "./Overlay";
-import Jumpscare from "./Jumpscare";
 
 const BEST_KEY = "ayowoki_best_time";
 
@@ -43,12 +42,10 @@ export default function PlayScreen() {
   const [best, setBest] = useState(null);
   const [difficulty, setDifficulty] = useState("normal");
   const gameRef = useRef(null);
-  const scareTimer = useRef(null);
 
   useEffect(() => {
     const stored = readBest();
     if (stored) setBest(stored);
-    return () => clearTimeout(scareTimer.current);
   }, []);
 
   const handleHud = useCallback((next) => setHud(next), []);
@@ -57,8 +54,7 @@ export default function PlayScreen() {
   const handleEnd = useCallback((res) => {
     setResult(res);
     if (res.result === "caught") {
-      setPhase("jumpscare");
-      scareTimer.current = setTimeout(() => setPhase("caught"), 1700);
+      setPhase("caught");
     } else {
       setPhase("escaped");
     }
@@ -78,7 +74,6 @@ export default function PlayScreen() {
   const start = () => {
     const game = gameRef.current;
     if (!game) return;
-    clearTimeout(scareTimer.current);
     game.setDifficulty(difficulty);
     game.reset();
     setHud(INITIAL_HUD);
@@ -95,7 +90,6 @@ export default function PlayScreen() {
     <div className="relative h-[100dvh] w-full overflow-hidden bg-black">
       <GameStage onReady={handleReady} onHud={handleHud} onEnd={handleEnd} onYank={handleYank} />
       {phase === "playing" && <Hud hud={hud} onWhistle={whistle} onInteract={interact} onStun={stun} onMove={move} />}
-      {phase === "jumpscare" && <Jumpscare yanked={result?.yanked} />}
       <Overlay phase={phase} result={result} best={best} onStart={start} difficulty={difficulty} onDifficultyChange={setDifficulty} />
     </div>
   );

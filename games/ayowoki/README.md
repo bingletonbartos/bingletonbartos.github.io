@@ -6,7 +6,7 @@ Runs with no build, no Node, and no server.
 - **Double-click `index.html`**, or
 - upload this whole folder to any static host (GitHub Pages, Netlify, S3, a plain web server). No rewrite rules needed.
 
-Keep `index.html`, `app.js`, `styles.css` and `lowcrawl.js` together. Pages are routed by URL hash: `index.html` (landing) and `index.html#/play` (game).
+Keep `index.html`, `app.js` and `styles.css` together. Pages are routed by URL hash: `index.html` (landing) and `index.html#/play` (game).
 
 ## Creature update
 - The original stand-up enemy has been replaced by the low, four-limb crawler from the supplied preview. Its head, jaw, eyes and dreadlocks animate while it moves.

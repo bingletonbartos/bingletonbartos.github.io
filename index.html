@@ -115,7 +115,7 @@ try{lastId=localStorage.getItem(LAST_KEY);playMs=+localStorage.getItem(TIME_KEY)
 function fmtTime(ms){const m=Math.floor(ms/60000);if(m<1)return"";const h=Math.floor(m/60);return h?`${h}H ${m%60}M`:`${m}M`}
 function updateCount(n){const t=fmtTime(playMs);count.textContent=`${n} ${n===1?"GAME":"GAMES"}`+(t?` · ${t} PLAYED`:"")}
 function addTime(){if(sessionStart){playMs+=Date.now()-sessionStart;sessionStart=0;try{localStorage.setItem(TIME_KEY,String(playMs))}catch(e){}}}
-const toolbar=document.getElementById("toolbar");
+const toolbar=document.getElementById("toolbar"); 
 function matchesFilter(g){return filter==="all"||(filter==="favorites"&&isFav(g.id))}
 function renderToolbar(){const last=GAMES.find(g=>g.id===lastId),chip=(k,l)=>`<button class="chip" type="button" data-filter="${esc(k)}" aria-pressed="${filter===k}">${l}</button>`;toolbar.innerHTML=`<div class="chips">${chip("all","All")}${chip("favorites","★ Favorites")}</div><div class="quick">${last?`<button class="quick-btn" type="button" data-act="continue" title="Continue ${esc(last.title)}"><span aria-hidden="true">▶</span><span class="quick-label">Continue · ${esc(last.title)}</span></button>`:""}<button class="quick-btn" type="button" data-act="random" title="Pick a random game"><span aria-hidden="true">✦</span><span class="quick-label">Surprise me</span></button></div>`}
 function animateTiles(){grid.classList.add("animate");clearTimeout(animT);animT=setTimeout(()=>grid.classList.remove("animate"),1300)}

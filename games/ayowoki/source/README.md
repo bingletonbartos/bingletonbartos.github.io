@@ -25,6 +25,7 @@ The game itself does not require the old jumpscare image: the new jumpscare is o
 - **E** interacts, hides, searches drawers and cabinets, unlocks guest-room doors, and starts the exit sequence.
 - **F** whistles to attract the enemy. **Q** uses a found stun charge.
 - On touch devices, use the joystick and the on-screen Interact, Whistle, and Stun controls.
+- If he spots you hiding, he pulls you out before the jumpscare.
 - The brass key for the locked guest-room doors is randomly placed in an accessible dresser drawer each run. Search drawers until it appears.
 - One cabinet contains a limited-use stun item. A successful hit incapacitates the enemy for about 60 seconds before it gets back up.
 - Three gold keys still unlock the final hotel exit.

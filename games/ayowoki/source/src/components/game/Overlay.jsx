@@ -20,7 +20,7 @@ const LEVELS = [
 ];
 
 export default function Overlay({ phase, result, best, onStart, difficulty = "normal", onDifficultyChange }) {
-  if (phase === "playing" || phase === "jumpscare") return null;
+  if (phase === "playing" || phase === "yanking" || phase === "jumpscare") return null;
 
   return (
     <div className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-ink/85 px-4 py-6 backdrop-blur-sm sm:px-6">

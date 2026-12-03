@@ -11,6 +11,7 @@ Keep `index.html`, `app.js`, `styles.css` and `lowcrawl.js` together. Pages are 
 ## Creature update
 - The original stand-up enemy has been replaced by the low, four-limb crawler from the supplied preview. Its head, jaw, eyes and dreadlocks animate while it moves.
 - Its chase movement is 2× the previous chase speed; patrol and investigation speeds are unchanged.
+- If he spots you hiding, the camera follows as he pulls you out before the jumpscare.
 
 ## What needs the internet
 - **three.js** is loaded from jsDelivr (then unpkg) when the page opens. To run fully offline, save

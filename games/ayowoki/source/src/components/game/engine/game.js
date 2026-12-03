@@ -87,6 +87,7 @@ export class Game {
     this.environmentTimer = 5 + Math.random() * 5;
     this.stunFlash = 0;
     this.impactParticles = [];
+    this.yankAnimation = null;
     this.running = false;
     this.ended = false;
 
@@ -160,6 +161,7 @@ export class Game {
     this.exitActivated = false;
     this.environmentTimer = 5 + Math.random() * 5;
     this.stunFlash = 0;
+    this.yankAnimation = null;
     this.impactParticles.forEach((p) => {
       this.scene.remove(p.mesh);
       p.mesh.geometry?.dispose();
@@ -537,6 +539,69 @@ export class Game {
     this.cb.onEnd?.({ result: "caught", yanked, time: this.elapsed, keys: this.player.keys });
   }
 
+  startYank() {
+    if (this.yankAnimation || this.ended) return;
+
+    const awayFromEnemy = this.player.pos.clone().sub(this.ai.pos);
+    if (awayFromEnemy.lengthSq() < 0.01) awayFromEnemy.set(0, 0, 1);
+    awayFromEnemy.normalize();
+    const targetPosition = this.ai.pos.clone().addScaledVector(awayFromEnemy, 0.9);
+    targetPosition.y = this.player.pos.y;
+    const targetCamera = targetPosition.clone();
+    targetCamera.y += EYE;
+    const dx = this.ai.pos.x - targetPosition.x;
+    const dz = this.ai.pos.z - targetPosition.z;
+    const targetYaw = Math.atan2(-dx, -dz);
+    const targetPitch = Math.atan2(
+      targetCamera.y - (this.ai.pos.y + 0.65),
+      Math.hypot(dx, dz),
+    );
+
+    this.keysDown.clear();
+    this.touch.x = 0;
+    this.touch.y = 0;
+    this.yankAnimation = {
+      elapsed: 0,
+      duration: 0.85,
+      startPosition: this.player.pos.clone(),
+      targetPosition,
+      startCamera: this.camera.position.clone(),
+      targetCamera,
+      startYaw: this.player.yaw,
+      targetYaw,
+      startPitch: this.player.pitch,
+      targetPitch,
+      startEyeY: this.eyeY,
+    };
+    this.cb.onYank?.();
+  }
+
+  updateYank(dt) {
+    const yank = this.yankAnimation;
+    yank.elapsed = Math.min(yank.duration, yank.elapsed + dt);
+    const progress = yank.elapsed / yank.duration;
+    const eased = progress * progress * (3 - 2 * progress);
+
+    this.player.pos.lerpVectors(yank.startPosition, yank.targetPosition, eased);
+    this.eyeY = yank.startEyeY + (EYE - yank.startEyeY) * eased;
+    this.camera.position.lerpVectors(yank.startCamera, yank.targetCamera, eased);
+    this.camera.rotation.set(
+      yank.startPitch + (yank.targetPitch - yank.startPitch) * eased,
+      yank.startYaw + Math.atan2(
+        Math.sin(yank.targetYaw - yank.startYaw),
+        Math.cos(yank.targetYaw - yank.startYaw),
+      ) * eased,
+      0,
+    );
+    this.player.yaw = this.camera.rotation.y;
+    this.player.pitch = this.camera.rotation.x;
+
+    if (progress >= 1) {
+      this.yankAnimation = null;
+      this.caught(true);
+    }
+  }
+
   computePrompt() {
     const p = this.player;
     if (p.hidden) {
@@ -735,6 +800,11 @@ export class Game {
   }
 
   update(dt) {
+    if (this.yankAnimation) {
+      this.updateYank(dt);
+      return;
+    }
+
     this.elapsed += dt;
     this.updateAmbient(dt);
     if (this.whistleCd > 0) this.whistleCd = Math.max(0, this.whistleCd - dt);
@@ -836,7 +906,7 @@ export class Game {
       hideSpot: p.hideSpot,
       sfx: this.sfx,
       onCatch: () => this.caught(false),
-      onYank: () => this.caught(true),
+      onYank: () => this.startYank(),
       onSpotted: () => this.sfx.sting(),
     });
     if (this.ended) return;

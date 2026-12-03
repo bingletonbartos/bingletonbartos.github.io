@@ -386,15 +386,21 @@ export class Ayowoki {
       return;
     }
 
-    // Hiding is useful, but lingering footsteps can still give away a hiding spot.
-    if (hidden && hideSpot && sameLevel && this.state !== "patrol") {
+    // Let the crawler yank the player out if it can see into the hiding spot.
+    if (hidden && hideSpot && sameLevel) {
       const hd = Math.hypot(hideSpot.x - this.pos.x, hideSpot.z - this.pos.z);
-      if (hd < this.config.hideSense && this.state === "search") {
-        this.searchTimer -= dt * 0.55;
-        if (this.searchTimer <= 0.5) {
-          ctx.onYank?.();
-          return;
-        }
+      const hideTarget = {
+        x: hideSpot.x,
+        y: hideSpot.floor * FLOOR_H,
+        z: hideSpot.z,
+      };
+      const seesHideSpot = this.startGrace <= 0
+        && hd < this.config.hideSense
+        && this.canSee(hideTarget, hd);
+      const searchFoundSpot = this.state === "search" && this.searchTimer <= 0.5;
+      if (seesHideSpot || searchFoundSpot) {
+        ctx.onYank?.();
+        return;
       }
     }
 

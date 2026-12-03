@@ -52,6 +52,7 @@ export default function PlayScreen() {
   }, []);
 
   const handleHud = useCallback((next) => setHud(next), []);
+  const handleYank = useCallback(() => setPhase("yanking"), []);
 
   const handleEnd = useCallback((res) => {
     setResult(res);
@@ -92,7 +93,7 @@ export default function PlayScreen() {
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-black">
-      <GameStage onReady={handleReady} onHud={handleHud} onEnd={handleEnd} />
+      <GameStage onReady={handleReady} onHud={handleHud} onEnd={handleEnd} onYank={handleYank} />
       {phase === "playing" && <Hud hud={hud} onWhistle={whistle} onInteract={interact} onStun={stun} onMove={move} />}
       {phase === "jumpscare" && <Jumpscare yanked={result?.yanked} />}
       <Overlay phase={phase} result={result} best={best} onStart={start} difficulty={difficulty} onDifficultyChange={setDifficulty} />

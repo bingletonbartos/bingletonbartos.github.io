@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Game } from "./engine/game";
 
-export default function GameStage({ onReady, onHud, onEnd }) {
+export default function GameStage({ onReady, onHud, onEnd, onYank }) {
   const canvasRef = useRef(null);
   const [error, setError] = useState(null);
-  const cbs = useRef({ onReady, onHud, onEnd });
-  cbs.current = { onReady, onHud, onEnd };
+  const cbs = useRef({ onReady, onHud, onEnd, onYank });
+  cbs.current = { onReady, onHud, onEnd, onYank };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -15,6 +15,7 @@ export default function GameStage({ onReady, onHud, onEnd }) {
       game = new Game(canvas, {
         onHud: (h) => cbs.current.onHud?.(h),
         onEnd: (r) => cbs.current.onEnd?.(r),
+        onYank: () => cbs.current.onYank?.(),
       });
     } catch (err) {
       console.error(err);

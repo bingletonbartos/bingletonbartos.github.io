@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+/* Tailwind v4 theme: the same tokens tailwind.config.js defines for v3. */
+@theme {
+  --color-ink: #06060a;
+  --color-blood: #b8122b;
+  --color-gold: #d4af37;
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --font-heading: "Anton", "Impact", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anton", "Impact", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  :root {
+    --background: 240 16% 3%;
+    --foreground: 40 14% 92%;
+    --card: 240 12% 6%;
+    --card-foreground: 40 14% 92%;
+    --popover: 240 12% 6%;
+    --popover-foreground: 40 14% 92%;
+    --primary: 353 78% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 8% 12%;
+    --secondary-foreground: 40 14% 92%;
+    --muted: 240 8% 11%;
+    --muted-foreground: 240 6% 63%;
+    --accent: 44 62% 52%;
+    --accent-foreground: 240 16% 4%;
+    --destructive: 0 74% 44%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 8% 16%;
+    --input: 240 8% 16%;
+    --ring: 353 78% 42%;
+    --radius: 0.35rem;
+    --chart-1: 353 78% 42%;
+    --chart-2: 44 62% 52%;
+    --chart-3: 200 40% 45%;
+    --chart-4: 280 35% 55%;
+    --chart-5: 25 80% 55%;
+    --sidebar-background: 240 12% 6%;
+    --sidebar-foreground: 40 14% 92%;
+    --sidebar-primary: 353 78% 42%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 8% 12%;
+    --sidebar-accent-foreground: 40 14% 92%;
+    --sidebar-border: 240 8% 16%;
+    --sidebar-ring: 353 78% 42%;
+  }
+
+  .dark {
+    --background: 240 16% 3%;
+    --foreground: 40 14% 92%;
+    --card: 240 12% 6%;
+    --card-foreground: 40 14% 92%;
+    --popover: 240 12% 6%;
+    --popover-foreground: 40 14% 92%;
+    --primary: 353 78% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 8% 12%;
+    --secondary-foreground: 40 14% 92%;
+    --muted: 240 8% 11%;
+    --muted-foreground: 240 6% 63%;
+    --accent: 44 62% 52%;
+    --accent-foreground: 240 16% 4%;
+    --destructive: 0 74% 44%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 8% 16%;
+    --input: 240 8% 16%;
+    --ring: 353 78% 42%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+  }
+
+  ::selection {
+    background: #b8122b;
+    color: #fff;
+  }
+}
+
+@layer utilities {
+  .grain-overlay {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+
+  .text-stroke {
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.22);
+    color: transparent;
+  }
+
+  .hud-panel {
+    background: rgba(8, 8, 12, 0.62);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  42% { opacity: 1; }
+  44% { opacity: 0.35; }
+  46% { opacity: 1; }
+  71% { opacity: 1; }
+  73% { opacity: 0.6; }
+  75% { opacity: 1; }
+}
+
+.animate-flicker {
+  animation: flicker 7s infinite steps(1, end);
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+.animate-float-slow {
+  animation: float-slow 9s ease-in-out infinite;
+}
+/* In-game escape sequence: only the live 3D creature is used for the scare. */
+.grab-qte {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 24px 18px max(30px, env(safe-area-inset-bottom));
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(0, 0, 0, .62), transparent 48%);
+}
+.grab-qte[hidden] { display: none !important; }
+.grab-qte__panel {
+  width: min(460px, 100%);
+  padding: 17px 20px 14px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(5, 5, 8, .84);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .65), 0 0 32px rgba(184, 18, 43, .16);
+  text-align: center;
+  backdrop-filter: blur(9px);
+}
+.grab-qte__eyebrow {
+  color: #dd6876;
+  font: 700 10px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .3em;
+}
+.grab-qte__title {
+  margin-top: 5px;
+  color: #fff;
+  font: 900 clamp(20px, 4vw, 30px)/1.05 Impact, "Arial Narrow", sans-serif;
+  letter-spacing: .06em;
+}
+.grab-qte__track {
+  height: 6px;
+  margin-top: 14px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .13);
+}
+.grab-qte__track span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #84111f, #ed4357);
+  box-shadow: 0 0 15px rgba(237, 67, 87, .55);
+  transition: width .08s linear;
+}
+.grab-qte__hint {
+  min-height: 12px;
+  margin-top: 8px;
+  color: rgba(255, 255, 255, .6);
+  font: 700 9px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .18em;
+}
+@media (max-width: 520px) {
+  .grab-qte { padding-inline: 12px; }
+  .grab-qte__panel { padding: 14px 14px 12px; }
+}

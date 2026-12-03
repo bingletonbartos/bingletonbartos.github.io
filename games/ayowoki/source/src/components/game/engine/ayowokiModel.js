@@ -1,13 +1,24 @@
 import * as THREE from "three";
 
 const PI = Math.PI;
-const ST = 0.2;
-const LF = 0.13;
+const ST = 0.24; // stride length (longer legs -> longer steps)
+const LF = 0.16; // foot lift
+const L = 0.47; // limb segment length (was 0.37) -> lanky
+const SHOULDER_Y = 0.62;
+const TORSO_Y = 0.68;
+const NECK_Y = 0.725;
+const HEAD_Y = 0.9;
+const HEAD_Z = 1.0;
+const LID_UP = 0.0185;
+const LID_LO = -0.021;
 const UP = new THREE.Vector3(0, 1, 0);
 const sphere = new THREE.SphereGeometry(1, 22, 16);
 
 const material = (color, roughness = 0.72, extra = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness, ...extra });
+
+const fr = (v) => v - Math.floor(v);
+const hash = (n) => fr(Math.sin(n * 127.1 + 311.7) * 43758.5453);
 
 function add(parent, geometry, mat, position, scale) {
   const mesh = new THREE.Mesh(geometry, mat);
@@ -20,7 +31,7 @@ function add(parent, geometry, mat, position, scale) {
 }
 
 function makeSegment(parent, radius, length, mat) {
-  const geometry = new THREE.CylinderGeometry(radius, radius * 0.82, length, 14);
+  const geometry = new THREE.CylinderGeometry(radius, radius * 0.78, length, 14);
   geometry.translate(0, -length / 2, 0);
   return add(parent, geometry, mat);
 }
@@ -29,29 +40,33 @@ function makeLimb(parent, side, frontZ, isArm, upperMat, lowerMat, handMat, shoe
   const upper = new THREE.Group();
   const lower = new THREE.Group();
   const foot = new THREE.Group();
-  upper.position.set(side * (isArm ? 0.29 : 0.27), 0.49, frontZ);
-  lower.position.y = -0.37;
-  foot.position.y = -0.37;
+  upper.position.set(side * (isArm ? 0.25 : 0.23), SHOULDER_Y, frontZ);
+  lower.position.y = -L;
+  foot.position.y = -L;
   parent.add(upper);
   upper.add(lower);
   lower.add(foot);
 
-  makeSegment(upper, isArm ? 0.05 : 0.064, 0.37, upperMat);
-  add(upper, sphere, upperMat, [0, -0.01, 0], [0.058, 0.058, 0.058]);
-  makeSegment(lower, isArm ? 0.043 : 0.053, 0.37, lowerMat);
-  add(lower, sphere, lowerMat, [0, -0.01, 0], [0.05, 0.05, 0.05]);
+  // Thinner limbs than before; combined with the longer segments this reads as gangly.
+  makeSegment(upper, isArm ? 0.04 : 0.052, L, upperMat);
+  add(upper, sphere, upperMat, [0, -0.01, 0], [0.046, 0.046, 0.046]);
+  makeSegment(lower, isArm ? 0.033 : 0.042, L, lowerMat);
+  add(lower, sphere, lowerMat, [0, -0.01, 0], [0.04, 0.04, 0.04]);
 
   if (isArm) {
-    add(lower, new THREE.CylinderGeometry(0.042, 0.042, 0.025, 12), handMat, [0, -0.31, 0]);
-    add(foot, sphere, handMat, [0.035, -0.01, 0.015], [0.075, 0.038, 0.058]);
-    const finger = new THREE.CylinderGeometry(0.011, 0.008, 0.075, 8);
+    add(lower, new THREE.CylinderGeometry(0.034, 0.034, 0.025, 12), handMat, [0, -(L - 0.06), 0]);
+    add(foot, sphere, handMat, [0.035, -0.01, 0.015], [0.07, 0.034, 0.052]);
+    // Long, spidery fingers, slightly splayed.
+    const finger = new THREE.CylinderGeometry(0.0085, 0.005, 0.12, 8);
     finger.rotateZ(PI / 2);
+    const lengths = [0.9, 1.15, 1.1, 0.85];
     for (let i = 0; i < 4; i++) {
-      add(foot, finger, handMat, [0.105, -0.018, -0.035 + i * 0.022]);
+      const f = add(foot, finger, handMat, [0.05 + 0.06 * lengths[i], -0.018, -0.033 + i * 0.022], [lengths[i], 1, 1]);
+      f.rotation.y = (i - 1.5) * 0.14;
     }
   } else {
-    add(foot, sphere, shoeMat, [0.065, -0.026, 0.018], [0.14, 0.052, 0.078]);
-    add(foot, new THREE.BoxGeometry(0.16, 0.055, 0.16), shoeMat, [0.09, -0.04, 0.035]);
+    add(foot, sphere, shoeMat, [0.065, -0.026, 0.018], [0.15, 0.046, 0.07]);
+    add(foot, new THREE.BoxGeometry(0.17, 0.05, 0.14), shoeMat, [0.095, -0.04, 0.035]);
   }
 
   upper.userData.elbow = lower;
@@ -59,8 +74,8 @@ function makeLimb(parent, side, frontZ, isArm, upperMat, lowerMat, handMat, shoe
     up: upper,
     lo: lower,
     foot,
-    l1: 0.37,
-    l2: 0.37,
+    l1: L,
+    l2: L,
     arm: isArm,
     side,
     anchorZ: frontZ,
@@ -104,7 +119,8 @@ function torsoSection(z) {
       (t3 - t2) * dx * mb;
     out.push(k === 1 ? value : Math.max(0.001, value));
   }
-  return { cy: out[0], ry: out[1], rx: out[2] };
+  // Slim, gaunt ribcage. Seam and buttons read this too, so they stay aligned.
+  return { cy: out[0] * 0.92, ry: out[1] * 0.86, rx: out[2] * 0.8 };
 }
 
 function makeTorsoGeometry() {
@@ -166,6 +182,17 @@ function makeSkinMaps() {
     ctx.ellipse(x, y, radius, radius * (0.45 + random() * 0.8), random() * PI, 0, PI * 2);
     ctx.fill();
   }
+  // Faint reddish capillaries / blotches so the skin looks sickly, not plastic.
+  for (let i = 0; i < 60; i++) {
+    const x = random() * 512;
+    const y = random() * 256;
+    ctx.strokeStyle = `rgba(120,30,50,${0.04 + random() * 0.06})`;
+    ctx.lineWidth = 0.6 + random() * 0.8;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.bezierCurveTo(x + random() * 30 - 15, y + random() * 30 - 15, x + random() * 40 - 20, y + random() * 40 - 20, x + random() * 50 - 25, y + random() * 50 - 25);
+    ctx.stroke();
+  }
   const bump = document.createElement("canvas");
   bump.width = 512;
   bump.height = 256;
@@ -185,32 +212,43 @@ function makeSkinMaps() {
   return { map, bumpMap };
 }
 
+// ---- Head shape -----------------------------------------------------------
+const RX = 0.175;
+const RY = 0.23; // slightly longer skull/jaw than before
+const RZ = 0.14;
+const gauss = (v, s) => Math.exp(-(v * v) / (2 * s * s));
+const smooth = (a, b, x) => {
+  x = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return x * x * (3 - 2 * x);
+};
+
+function faceDepth(y, side) {
+  const a = Math.abs(side);
+  let d = 0;
+  d += 0.016 * gauss(y - 0.07, 0.016) * gauss(a, 0.07); // brow ridge
+  d -= 0.014 * gauss(y - 0.025, 0.02) * gauss(a - 0.058, 0.022); // eye sockets
+  d += (0.006 + 0.03 * smooth(0.03, -0.05, y)) *
+    smooth(0.07, 0.035, y) * smooth(-0.075, -0.058, y) *
+    gauss(side, 0.009 + 0.011 * smooth(0, -0.05, y)); // nose
+  d += 0.012 * gauss(y + 0.052, 0.012) * gauss(a - 0.022, 0.011);
+  d += 0.015 * gauss(y + 0.02, 0.03) * gauss(a - 0.085, 0.03); // cheekbones
+  d -= 0.024 * gauss(y + 0.075, 0.03) * gauss(a - 0.085, 0.03); // hollow cheeks
+  d -= 0.012 * gauss(y - 0.09, 0.03) * gauss(a - 0.12, 0.03);
+  d += 0.008 * gauss(y + 0.1, 0.016) * gauss(a, 0.055);
+  d += 0.02 * gauss(y + 0.18, 0.024) * gauss(a, 0.04); // longer, sharper chin
+  d -= 0.006 * gauss(y + 0.13, 0.01) * gauss(a, 0.04);
+  return d;
+}
+
+// Front surface depth of the head at lateral x / height y, so features can sit on the skin.
+function surfaceZ(x, y) {
+  const t = 1 - (x / RZ) ** 2 - (y / RY) ** 2;
+  if (t <= 0.001) return 0;
+  const z = RX * Math.sqrt(t);
+  return z + faceDepth(y, x) * Math.min(1, z / 0.05);
+}
+
 function makeHeadGeometry() {
-  const RX = 0.175;
-  const RY = 0.21;
-  const RZ = 0.14;
-  const gauss = (v, s) => Math.exp(-(v * v) / (2 * s * s));
-  const smooth = (a, b, x) => {
-    x = Math.min(1, Math.max(0, (x - a) / (b - a)));
-    return x * x * (3 - 2 * x);
-  };
-  const faceDepth = (y, side) => {
-    const a = Math.abs(side);
-    let d = 0;
-    d += 0.016 * gauss(y - 0.07, 0.016) * gauss(a, 0.07);
-    d -= 0.014 * gauss(y - 0.025, 0.02) * gauss(a - 0.058, 0.022);
-    d += (0.006 + 0.03 * smooth(0.03, -0.05, y)) *
-      smooth(0.07, 0.035, y) * smooth(-0.075, -0.058, y) *
-      gauss(side, 0.009 + 0.011 * smooth(0, -0.05, y));
-    d += 0.012 * gauss(y + 0.052, 0.012) * gauss(a - 0.022, 0.011);
-    d += 0.011 * gauss(y + 0.02, 0.03) * gauss(a - 0.085, 0.03);
-    d -= 0.016 * gauss(y + 0.075, 0.03) * gauss(a - 0.085, 0.03);
-    d -= 0.012 * gauss(y - 0.09, 0.03) * gauss(a - 0.12, 0.03);
-    d += 0.008 * gauss(y + 0.1, 0.016) * gauss(a, 0.055);
-    d += 0.014 * gauss(y + 0.175, 0.022) * gauss(a, 0.04);
-    d -= 0.006 * gauss(y + 0.13, 0.01) * gauss(a, 0.04);
-    return d;
-  };
   const geometry = new THREE.SphereGeometry(1, 128, 72);
   const positions = geometry.attributes.position;
   for (let i = 0; i < positions.count; i++) {
@@ -232,18 +270,28 @@ function makeCurve(parent, points, radius, mat) {
   return add(parent, new THREE.TubeGeometry(curve, 32, radius, 7, false), mat);
 }
 
+// z of the mouth cavity front at a given x, so teeth follow a curved arch.
+const archZ = (x) => 0.14 + 0.024 * Math.sqrt(Math.max(0.02, 0.8 - (x / 0.085) ** 2));
+
 function buildFace(head) {
-  const skin = material(0x8d99b4, 0.62);
+  const rnd = seededRandom();
   const dark = material(0x14040a, 0.92);
-  const eyeWhite = material(0xd9d9ce, 0.32);
-  const iris = material(0xd31620, 0.26, { emissive: 0x5b0008, emissiveIntensity: 1.0 });
-  const pupil = material(0x080206, 0.24);
+  const bagMat = material(0x626d8b, 0.75);
+  const eyeWhite = material(0xe6cdc8, 0.3); // slightly bloodshot
+  const irisMat = material(0xe0101c, 0.2, { emissive: 0xff1018, emissiveIntensity: 1.5 });
+  const limbal = material(0x560008, 0.4, { emissive: 0x3a0005, emissiveIntensity: 0.8 });
+  const pupil = material(0x050105, 0.2);
+  const glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const lip = material(0x674653, 0.5);
-  const teethMat = material(0xe6dec6, 0.35);
+  const teethMats = [
+    material(0xe6dec6, 0.38),
+    material(0xcdbd94, 0.42),
+    material(0xa08a63, 0.5),
+  ];
   const tongueMat = material(0x5a1a2a, 0.5);
   const browMat = material(0x15161d, 0.82);
   const texture = makeSkinMaps();
-  const faceMaterial = new THREE.MeshPhysicalMaterial({
+  const faceMat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     map: texture.map,
     bumpMap: texture.bumpMap,
@@ -253,7 +301,7 @@ function buildFace(head) {
     clearcoatRoughness: 0.52,
   });
   const geometry = makeHeadGeometry();
-  const skull = add(head, geometry, faceMaterial);
+  const skull = add(head, geometry, faceMat);
   skull.castShadow = true;
   const backSkin = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
     color: 0x1b202c,
@@ -262,70 +310,138 @@ function buildFace(head) {
   }));
   head.add(backSkin);
 
+  // ---- Eyes: deep dark sockets, glowing red irises with slit pupils, heavy angry lids.
   const eyes = [];
   const brows = [];
   for (const side of [-1, 1]) {
     const eye = new THREE.Group();
-    eye.position.set(side * 0.058, 0.02, 0.126);
+    eye.position.set(side * 0.058, 0.02, 0.121);
     head.add(eye);
-    add(eye, new THREE.SphereGeometry(0.031, 20, 16), dark, [0, 0, 0], [1.08, 1.12, 0.68]);
-    const ball = add(eye, new THREE.SphereGeometry(0.022, 24, 18), eyeWhite, [0, 0, 0.008], [1, 1, 0.8]);
-    add(eye, new THREE.SphereGeometry(0.013, 20, 16), iris, [0, -0.001, 0.026], [1, 1, 0.3]);
-    add(eye, new THREE.SphereGeometry(0.006, 16, 12), pupil, [0, -0.001, 0.030], [1, 1, 0.4]);
-    add(eye, new THREE.SphereGeometry(0.0028, 10, 8), eyeWhite, [-0.004, 0.005, 0.032]);
-    const upper = add(eye, new THREE.SphereGeometry(0.024, 20, 12), skin, [0, 0.023, 0.005], [1.12, 0.45, 0.78]);
-    const lower = add(eye, new THREE.SphereGeometry(0.024, 20, 12), skin, [0, -0.023, 0.005], [1.12, 0.38, 0.78]);
-    eyes.push({ ball, upper, lower });
-    const browPoints = side < 0
-      ? [[-0.105, 0.078, 0.105], [-0.08, 0.095, 0.13], [-0.045, 0.084, 0.137], [-0.022, 0.07, 0.14]]
-      : [[0.022, 0.07, 0.14], [0.045, 0.084, 0.137], [0.08, 0.095, 0.13], [0.105, 0.078, 0.105]];
-    const brow = makeCurve(head, browPoints, 0.009, browMat);
+    add(eye, new THREE.SphereGeometry(0.031, 20, 16), dark, [0, 0, 0], [1.2, 1.25, 0.9]);
+
+    // Everything that should move when the eye looks around lives in `ball`.
+    const ball = new THREE.Group();
+    eye.add(ball);
+    add(ball, new THREE.SphereGeometry(0.022, 24, 18), eyeWhite, [0, 0, 0.008], [1, 1, 0.8]);
+    add(ball, new THREE.SphereGeometry(0.0175, 24, 16), limbal, [0, -0.001, 0.0245], [1, 1, 0.28]);
+    add(ball, new THREE.SphereGeometry(0.0155, 24, 16), irisMat, [0, -0.001, 0.026], [1, 1, 0.3]);
+    add(ball, new THREE.SphereGeometry(0.006, 16, 12), pupil, [0, -0.001, 0.0305], [0.5, 1.5, 0.4]);
+    add(ball, new THREE.SphereGeometry(0.0028, 10, 8), glintMat, [-0.005, 0.006, 0.0335]);
+
+    const upper = add(eye, new THREE.SphereGeometry(0.027, 20, 12), faceMat, [0, LID_UP, 0.008], [1.15, 0.5, 1.0]);
+    const lower = add(eye, new THREE.SphereGeometry(0.027, 20, 12), faceMat, [0, LID_LO, 0.008], [1.15, 0.4, 1.0]);
+    upper.rotation.z = side * 0.2;
+    lower.rotation.z = -side * 0.08;
+    eyes.push({ ball, upper, lower, side, gx: 0, gy: 0 });
+
+    // Heavy brow ridge and sunken, dark under-eye bags.
+    const ridge = add(head, sphere, faceMat,
+      [side * 0.058, 0.064, surfaceZ(0.058, 0.064) - 0.004], [0.05, 0.013, 0.014]);
+    ridge.rotation.z = side * 0.2;
+    add(head, sphere, bagMat,
+      [side * 0.058, -0.042, surfaceZ(0.058, -0.042) - 0.002], [0.034, 0.009, 0.01]);
+
+    const pts = side < 0
+      ? [[-0.108, 0.074], [-0.082, 0.092], [-0.048, 0.085], [-0.022, 0.07]]
+      : [[0.022, 0.07], [0.048, 0.085], [0.082, 0.092], [0.108, 0.074]];
+    const brow = makeCurve(head, pts.map(([x, y]) => [x, y, surfaceZ(x, y) + 0.006]), 0.01, browMat);
     brow.userData.side = side;
     brows.push(brow);
   }
 
-  const nose = add(head, new THREE.SphereGeometry(1, 20, 16), skin, [0, -0.028, 0.153], [0.026, 0.034, 0.035]);
+  // ---- Nose and ears: sharper nose tip, longer pointy ears.
+  add(head, sphere, faceMat, [0, -0.05, surfaceZ(0, -0.05) - 0.004], [0.02, 0.026, 0.02]);
   for (const side of [-1, 1]) {
-    add(head, new THREE.SphereGeometry(0.006, 10, 8), dark, [side * 0.016, -0.061, 0.164], [1, 0.7, 0.65]);
-    add(head, new THREE.SphereGeometry(0.014, 14, 10), skin, [side * 0.15, -0.005, 0.04], [0.8, 1.1, 0.6]);
+    const nx = side * 0.016;
+    add(head, new THREE.SphereGeometry(0.006, 10, 8), dark, [nx, -0.061, surfaceZ(nx, -0.061) - 0.002], [1, 0.7, 0.65]);
+    const ear = add(head, new THREE.SphereGeometry(0.016, 14, 10), faceMat, [side * 0.15, 0.0, 0.04], [0.6, 1.6, 0.9]);
+    ear.rotation.z = side * -0.12;
   }
-  nose.castShadow = true;
 
-  const mouth = add(head, new THREE.SphereGeometry(1, 24, 16), dark, [0, -0.104, 0.14], [0.076, 0.039, 0.024]);
+  // ---- Mouth, jaw, lips.
+  const mouth = add(head, new THREE.SphereGeometry(1, 24, 16), dark, [0, -0.104, 0.14], [0.085, 0.042, 0.024]);
   add(head, new THREE.SphereGeometry(1, 18, 12), tongueMat, [0, -0.125, 0.163], [0.047, 0.011, 0.009]);
   const jaw = new THREE.Group();
   jaw.position.set(0, -0.115, 0.12);
   head.add(jaw);
-  add(jaw, new THREE.SphereGeometry(1, 22, 14), skin, [0, -0.018, 0.005], [0.078, 0.035, 0.045]);
-  makeCurve(jaw, [[-0.071, 0.009, 0.04], [-0.035, 0.015, 0.049], [0, 0.018, 0.052], [0.035, 0.015, 0.049], [0.071, 0.009, 0.04]], 0.0055, lip);
+  add(jaw, new THREE.SphereGeometry(1, 22, 14), faceMat, [0, -0.02, 0.005], [0.074, 0.04, 0.045]);
 
-  const tooth = new THREE.BoxGeometry(0.012, 0.027, 0.012);
+  const lowerLip = [-0.078, -0.039, 0, 0.039, 0.078].map((x) =>
+    [x, -0.008 + (x / 0.078) ** 2 * 0.014, archZ(x) - 0.12 + 0.006]);
+  makeCurve(jaw, lowerLip, 0.005, lip);
+  const upperLip = [-0.078, -0.039, 0, 0.039, 0.078].map((x) =>
+    [x, -0.077 + (x / 0.078) ** 2 * 0.012, archZ(x) - 0.003]);
+  makeCurve(head, upperLip, 0.0045, lip);
+
+  // ---- Crooked teeth: random offsets, lean, twist, size, tint; fangs, broken stumps and a gap.
+  const upperGeo = new THREE.CylinderGeometry(0.0065, 0.0024, 1, 5);
+  upperGeo.translate(0, -0.5, 0); // base at the gum, tip hangs down
+  const lowerGeo = new THREE.CylinderGeometry(0.0024, 0.0065, 1, 5);
+  lowerGeo.translate(0, 0.5, 0); // base at the gum, tip points up
   const teeth = [];
-  for (let i = 0; i < 12; i++) {
-    const x = -0.066 + i * 0.012;
-    const height = i === 2 || i === 9 ? 0.034 : 0.02 + (i % 3) * 0.004;
-    const upperTooth = add(head, tooth, teethMat, [x, -0.088, 0.161], [1, height / 0.027, 1]);
-    upperTooth.rotation.z = (i % 2 ? -1 : 1) * 0.12;
-    const lowerTooth = add(jaw, tooth, teethMat, [x, 0.009, 0.047], [1, height / 0.027, 1]);
-    lowerTooth.rotation.z = (i % 2 ? 1 : -1) * 0.12;
-    teeth.push(upperTooth, lowerTooth);
+  for (const isUpper of [true, false]) {
+    const parent = isUpper ? head : jaw;
+    for (let i = 0; i < 12; i++) {
+      if (!isUpper && i === 4) continue; // missing lower tooth
+      const x = (i - 5.5) * 0.0135 + (rnd() - 0.5) * 0.005;
+      const fang = i === 2 || i === 9;
+      let h = 0.02 + rnd() * 0.014;
+      if (fang) h += 0.014;
+      if (rnd() < 0.12) h *= 0.55; // broken
+      if (!isUpper) h *= 0.85;
+      const w = 0.85 + rnd() * 0.65;
+      const z = archZ(x) - (isUpper ? 0 : 0.12) + 0.003 + (rnd() - 0.5) * (isUpper ? 0.008 : 0.012);
+      const y = (isUpper ? -0.08 : 0) + (rnd() - 0.5) * 0.004;
+      const tooth = add(parent, isUpper ? upperGeo : lowerGeo, teethMats[(rnd() * 3) | 0], [x, y, z], [w, h, w * 0.85]);
+      tooth.rotation.set(
+        (rnd() - 0.5) * 0.5,
+        (rnd() - 0.5) * 0.7,
+        (rnd() - 0.5) * 0.6 + (fang ? Math.sign(x) * 0.15 : 0),
+      );
+      teeth.push(tooth);
+    }
   }
 
   const glow = new THREE.PointLight(0xff2020, 0.65, 1.2, 2);
   glow.position.set(0, 0.02, 0.23);
   head.add(glow);
-  return { eyes, brows, jaw, mouth, glow, teeth };
+  return { eyes, brows, jaw, mouth, glow, teeth, irisMat };
 }
 
+// ---- Hair: many tapered, swaying dreadlocks rendered as one InstancedMesh ------
+const HAIR_SEGS = 8;
+
 function buildHair(head) {
-  const locks = [];
-  const hairMat = material(0x11131a, 0.78);
+  const specs = [];
+  // Main mop across the skull: top, back and sides.
+  for (let i = 0; i < 68; i++) {
+    const theta = 0.18 + fr(i * 0.618034) * 1.45;
+    let azimuth = fr(i * 0.754878 + 0.13) * 2 * PI;
+    // Keep the face clear: push locks that would land on it round to the back.
+    if (Math.sin(azimuth) > 0.5 && theta > 0.75) azimuth = -azimuth;
+    specs.push({ theta, azimuth, segLen: 0.045 + fr(i * 0.37 + 0.2) * 0.035, framing: false });
+  }
+  // Shorter locks hanging beside the face.
+  for (let i = 0; i < 10; i++) {
+    const side = i % 2 ? 1 : -1;
+    const azimuth = side > 0 ? 0.3 + fr(i * 0.29) * 0.25 : PI - 0.3 - fr(i * 0.29) * 0.25;
+    specs.push({ theta: 1.0 + fr(i * 0.37) * 0.4, azimuth, segLen: 0.04 + fr(i * 0.53) * 0.015, framing: true });
+  }
+
   const strandGeo = new THREE.CylinderGeometry(1, 1, 1, 6);
-  for (let i = 0; i < 22; i++) {
-    const theta = 0.24 + ((i * 0.618034) % 1) * 1.35;
-    let azimuth = ((i * 0.754878) % 1) * 2 * PI;
-    // Keep the face mostly clear while retaining a heavy, uneven hairline.
-    if (Math.sin(azimuth) > 0.48 && theta > 0.7) azimuth += PI * 0.9;
+  const mesh = new THREE.InstancedMesh(
+    strandGeo,
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78 }),
+    specs.length * HAIR_SEGS,
+  );
+  mesh.castShadow = true;
+  mesh.frustumCulled = false;
+  head.add(mesh);
+
+  const shades = [new THREE.Color(0x11131a), new THREE.Color(0x1c1e29), new THREE.Color(0x0a0b10)];
+  const locks = [];
+  specs.forEach((spec, i) => {
+    const { theta, azimuth } = spec;
     const normal = new THREE.Vector3(
       Math.sin(theta) * Math.cos(azimuth),
       Math.cos(theta),
@@ -333,39 +449,55 @@ function buildHair(head) {
     ).normalize();
     const root = new THREE.Vector3(
       0.14 * normal.x,
-      0.205 * normal.y,
-      0.125 * normal.z - 0.01,
+      0.225 * normal.y,
+      0.16 * normal.z - 0.005,
     );
-    const meshes = [];
-    for (let k = 0; k < 6; k++) meshes.push(add(head, strandGeo, hairMat));
-    locks.push({ normal, root, meshes, index: i });
-  }
+    const base = i * HAIR_SEGS;
+    const color = shades[i % 3];
+    for (let k = 0; k < HAIR_SEGS; k++) mesh.setColorAt(base + k, color);
+    locks.push({
+      normal,
+      root,
+      base,
+      index: i,
+      segLen: spec.segLen,
+      droop: (spec.framing ? 0.5 : 0.35) + fr(i * 0.91) * 0.35,
+      radius: 0.012 + fr(i * 0.53 + 0.4) * 0.008,
+    });
+  });
+  mesh.instanceColor.needsUpdate = true;
+  locks.mesh = mesh;
   return locks;
 }
 
 const tmpPosition = new THREE.Vector3();
 const tmpDirection = new THREE.Vector3();
 const tmpMid = new THREE.Vector3();
+const tmpObj = new THREE.Object3D();
 
 function updateHair(locks, time) {
+  const mesh = locks.mesh;
   for (const lock of locks) {
     tmpPosition.copy(lock.root);
     tmpDirection.copy(lock.normal);
-    for (let k = 0; k < 6; k++) {
-      tmpDirection.x += Math.sin(time * 2.6 + lock.index + k * 0.6) * 0.1 * (k + 1) * 0.3;
-      tmpDirection.z += Math.cos(time * 2.1 + lock.index * 1.3 + k * 0.5) * 0.1 * (k + 1) * 0.3;
-      tmpDirection.y -= 0.55;
+    for (let k = 0; k < HAIR_SEGS; k++) {
+      const sway = 0.03 * (k + 1);
+      tmpDirection.x += Math.sin(time * 2.6 + lock.index + k * 0.6) * sway;
+      tmpDirection.z += Math.cos(time * 2.1 + lock.index * 1.3 + k * 0.5) * sway;
+      tmpDirection.y -= lock.droop;
       tmpDirection.normalize();
-      const length = 0.075;
-      const radius = 0.016 * (1 - k * 0.1);
-      const mesh = lock.meshes[k];
+      const length = lock.segLen;
+      const radius = lock.radius * (1 - k * 0.1);
       tmpMid.copy(tmpPosition).addScaledVector(tmpDirection, length / 2);
-      mesh.position.copy(tmpMid);
-      mesh.quaternion.setFromUnitVectors(UP, tmpDirection);
-      mesh.scale.set(radius, length, radius);
+      tmpObj.position.copy(tmpMid);
+      tmpObj.quaternion.setFromUnitVectors(UP, tmpDirection);
+      tmpObj.scale.set(radius, length, radius);
+      tmpObj.updateMatrix();
+      mesh.setMatrixAt(lock.base + k, tmpObj.matrix);
       tmpPosition.addScaledVector(tmpDirection, length);
     }
   }
+  mesh.instanceMatrix.needsUpdate = true;
 }
 
 export function buildAyowoki() {
@@ -385,7 +517,7 @@ export function buildAyowoki() {
   const buttons = material(0xa58f71, 0.72);
 
   const torso = new THREE.Group();
-  torso.position.set(0, 0.55, 0);
+  torso.position.set(0, TORSO_Y, 0);
   torso.rotation.x = -0.055;
   model.add(torso);
   add(torso, makeTorsoGeometry(), jacket);
@@ -406,26 +538,27 @@ export function buildAyowoki() {
   }
   add(torso, new THREE.BoxGeometry(0.02, 0.02, 0.3), tan, [0.02, -0.03, 0.59]);
 
-  const collar = add(model, new THREE.TorusGeometry(0.085, 0.017, 8, 20), tan, [0, 0.56, 0.66]);
+  const collar = add(model, new THREE.TorusGeometry(0.08, 0.016, 8, 20), tan, [0, NECK_Y - 0.03, 0.66]);
   collar.rotation.x = PI / 2;
-  const neckGeo = new THREE.CylinderGeometry(0.06, 0.065, 0.25, 12);
+  // Long, thin neck tilting up toward the head.
+  const neckGeo = new THREE.CylinderGeometry(0.05, 0.056, 0.36, 12);
   neckGeo.rotateX(PI / 2);
-  add(model, neckGeo, material(0x8994ad, 0.6), [0, 0.56, 0.76]);
+  const neck = add(model, neckGeo, material(0x8994ad, 0.6), [0, NECK_Y, 0.8]);
+  neck.rotation.x = -0.15;
 
   const arms = [];
   const legs = [];
   for (const side of [-1, 1]) {
-    arms.push(makeLimb(model, side, 0.43, true, jacket, jacketShade, glove, shoe));
-    legs.push(makeLimb(model, side, -0.45, false, pants, pants, glove, shoe));
+    arms.push(makeLimb(model, side, 0.45, true, jacket, jacketShade, glove, shoe));
+    legs.push(makeLimb(model, side, -0.48, false, pants, pants, glove, shoe));
   }
 
   const head = new THREE.Group();
-  head.position.set(0, 0.76, 0.88);
+  head.position.set(0, HEAD_Y, HEAD_Z);
   model.add(head);
   const face = buildFace(head);
   const hair = buildHair(head);
 
-  // Dreadlocks frame the face and trail along the back of the skull.
   const parts = {
     legL: legs[0].up,
     legR: legs[1].up,
@@ -477,7 +610,7 @@ const clamp = (value) => Math.max(0, Math.min(1, value));
 const lerp = (a, b, amount) => a + (b - a) * clamp(amount);
 
 export function animateAyowoki(parts, phase, speed, chasing, time, crawl = 0, dt = 0.016) {
-  const bob = Math.sin(phase * 4 * PI) * 0.008;
+  const bob = Math.sin(phase * 4 * PI) * 0.01;
   parts.pivot.position.y = bob;
   parts.pivot.rotation.x = Math.sin(time * 1.6) * 0.012;
   parts.torso.rotation.x = -0.055 + Math.sin(time * 2.2) * 0.022;
@@ -485,17 +618,17 @@ export function animateAyowoki(parts, phase, speed, chasing, time, crawl = 0, dt
 
   for (const limb of parts.limbs) {
     const step = gait(phase + limb.offset);
-    const anchor = { y: 0.49, z: limb.anchorZ };
+    const anchor = { y: SHOULDER_Y, z: limb.anchorZ };
     const target = {
-      y: (limb.arm ? 0.075 : 0.085) + step.y - bob,
-      z: anchor.z + (limb.arm ? 0.14 : 0.02) + step.x,
+      y: (limb.arm ? 0.095 : 0.108) + step.y - bob,
+      z: anchor.z + (limb.arm ? 0.178 : 0.025) + step.x,
     };
     solveLimb(limb, anchor, target, limb.arm ? -1 : 1);
     limb.up.rotation.z = limb.side * (limb.arm ? 1.05 : 0.92);
     limb.lo.rotation.z = limb.side * (limb.arm ? 0.72 : 0.62);
   }
 
-  parts.head.position.set(0, 0.76 + Math.sin(phase * 4 * PI + 1) * 0.01, 0.88);
+  parts.head.position.set(0, HEAD_Y + Math.sin(phase * 4 * PI + 1) * 0.012, HEAD_Z);
   parts.head.rotation.set(
     Math.sin(time * 1.9) * 0.08 + (chasing ? 0.12 : 0),
     Math.sin(time * 0.7) * 0.28,
@@ -505,7 +638,7 @@ export function animateAyowoki(parts, phase, speed, chasing, time, crawl = 0, dt
   const snarl = Math.pow(Math.max(0, Math.sin(time * 1.7)), 2);
   const jawOpen = 0.045 + 0.055 * Math.sin(time * 3) + snarl * 0.42 + Math.sin(time * 22) * 0.025 * snarl;
   parts.jaw.rotation.x = jawOpen + (chasing ? 0.24 : 0);
-  parts.face.mouth.scale.y = 0.039 + snarl * 0.018 + (chasing ? 0.012 : 0);
+  parts.face.mouth.scale.y = 0.042 + snarl * 0.018 + (chasing ? 0.012 : 0);
 
   const blinkA = (time % 3.1) < 0.16 ? Math.sin((time % 3.1) / 0.16 * PI) : 0;
   const blinkB = ((time + 1.3) % 5.3) < 0.14
@@ -514,18 +647,44 @@ export function animateAyowoki(parts, phase, speed, chasing, time, crawl = 0, dt
   const blink = Math.max(blinkA, blinkB);
   const flicker = 0.78 + 0.22 * Math.sin(time * 19) * Math.sin(time * 7.3);
   parts.face.glow.intensity = 0.65 * flicker + (chasing ? 0.32 : 0);
+  parts.face.irisMat.emissiveIntensity = 1.3 + 0.35 * flicker + (chasing ? 0.9 : 0);
+
+  // Gaze: darting saccades to random spots, with the occasional glance dead ahead.
+  // When chasing, both eyes lock forward with a faint tremor.
+  const step = Math.floor(time * 1.7);
+  let tx;
+  let ty;
+  if (chasing) {
+    tx = Math.sin(time * 31) * 0.02;
+    ty = 0.04;
+  } else if (hash(step + 5) < 0.25) {
+    tx = 0;
+    ty = 0;
+  } else {
+    tx = (hash(step) - 0.5) * 1.0;
+    ty = (hash(step + 17) - 0.5) * 0.55;
+  }
+
   for (let i = 0; i < parts.eyes.length; i++) {
     const eye = parts.eyes[i];
+    // The second eye follows a little slower, which looks unsettling.
+    const k = 1 - Math.exp(-dt * (i === 0 ? 24 : 14));
+    eye.gx += (tx - eye.gx) * k;
+    eye.gy += (ty - eye.gy) * k;
+    const jx = Math.sin(time * 13 + i * 2) * 0.012;
+    const jy = Math.sin(time * 17 + i) * 0.01;
+    eye.ball.rotation.set(-(eye.gy + jy), eye.gx + jx, 0);
+
     const localBlink = i === 0 ? blink : Math.max(blinkB, blinkA * 0.45);
     eye.ball.scale.y = Math.max(0.08, 1 - localBlink * 0.92);
-    eye.upper.position.y = 0.023 - localBlink * 0.018;
-    eye.lower.position.y = -0.023 + localBlink * 0.018;
-    eye.ball.rotation.y = Math.sin(time * 5) * 0.05 + Math.sin(time * 13) * 0.015;
-    eye.ball.rotation.z = Math.sin(time * 3.7) * 0.03;
+    eye.upper.position.y = LID_UP + eye.gy * 0.005 - localBlink * (LID_UP - 0.004);
+    eye.lower.position.y = LID_LO + eye.gy * 0.003 + localBlink * (-LID_LO - 0.004);
+    eye.upper.rotation.z = eye.side * (0.2 + snarl * 0.12 + (chasing ? 0.1 : 0));
   }
   for (const brow of parts.brows) {
-    brow.rotation.x = brow.userData.side * (0.12 + snarl * 0.22);
-    brow.rotation.z = -brow.userData.side * (0.05 + snarl * 0.1);
+    const s = brow.userData.side;
+    brow.position.y = -snarl * 0.006 - (chasing ? 0.004 : 0);
+    brow.rotation.z = s * (0.08 + snarl * 0.12 + (chasing ? 0.06 : 0));
   }
   updateHair(parts.hair, time + speed * 0.018);
 }

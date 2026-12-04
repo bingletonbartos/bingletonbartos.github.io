@@ -106,7 +106,6 @@ const GAMES=[
   {id:"game-six",title:"ESCAPE THE AYOWOKI",category:"horror",icon:"icons/ayowokiicon.png",symbol:"✧",accent:"#ffc878",accent2:"#80f1df",url:"games/ayowoki/index.html"},
 {id:"game-seven",title:"Dillion",category:"horror",icon:"icons/dillionicon.PNG",symbol:"✧",accent:"#ffc878",accent2:"#80f1df",url:"games/dillion/index.html"}
 ];
-];
 const grid=document.getElementById("game-grid"),search=document.getElementById("game-search"),empty=document.getElementById("empty"),count=document.getElementById("count"),launchScreen=document.getElementById("launch-screen");let launching=false;
 function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const FAV_KEY="bingsUniverse.favorites";let favs=[];try{favs=JSON.parse(localStorage.getItem(FAV_KEY)||"[]");if(!Array.isArray(favs))favs=[]}catch(e){favs=[]}

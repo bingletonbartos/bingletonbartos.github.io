@@ -104,7 +104,7 @@
 <section id="home" class="screen active">
  <div class="home-card panel">
   <div class="kicker">SEVEN PROMPTS · ONE LONG DESCENT</div>
-  <h1 class="home-title">GO DEEPER.</h1>
+  <h1 class="home-title">DILLION</h1>
   <p class="home-desc">The obvious answer keeps you near the surface. The answer nobody else thought of sends you down into the dark. Find the rarest answer you can.</p>
   <div class="home-actions"><button class="primary" id="dailyStart">▼ DAILY DIVE</button><button id="practiceStart">FISH TANK</button><button id="lobbyOpen">LOCAL LOBBY</button></div>
   <div class="home-note"><span id="bestLabel">PERSONAL BEST: 0 m</span> &nbsp;·&nbsp; 7 PROMPTS &nbsp;·&nbsp; 25 SECONDS EACH</div>
@@ -642,6 +642,7 @@ function tierForFam(f){return f>=.9?10:f>=.7?15:f>=.5?30:f>=.3?60:f>=.1?85:100;}
 function tierFor(p){return tierData.find(t=>t.points===p)||tierData[0];}
 // Which Wikipedia categories count as "fits this prompt". Small regexes, not answer lists.
 const CAT_RULES={
+ 'color':/\b(colou?rs?|shades?|hues?|pigments?|tints?|dyes?)\b/i,
  'candy':/\b(cand(y|ies)|confectionery|sweets?|chocolate bars?|candy bars?|sugar confectionery|chocolate confectionery|gummy candies)\b/i,
  'candy bar':/\b(chocolate bars?|candy bars?|confectionery|cand(y|ies)|sweets?)\b/i,
  'candy brand':/\b(confectionery brands?|candy brands?|chocolate brands?|sweets? brands?|candy companies|confectionery companies)\b/i,
@@ -705,7 +706,7 @@ const NAT_WORDS={japanese:'japan|japanese',american:'america|american|united sta
 const BIZ_WORDS='brand|company|companies|manufacturer|maker|marque|corporation|firm|label|chain|publisher|developer|tuner|tuning|business|studio';
 const SYN_WORDS={brand:BIZ_WORDS,company:BIZ_WORDS,manufacturer:BIZ_WORDS,maker:BIZ_WORDS,character:'character|protagonist|antagonist|villain|hero',artist:'artist|singer|musician|rapper|composer|band|group',author:'author|writer|novelist|poet',model:'model|car|automobile|vehicle|truck|motorcycle|sneaker|shoe',series:'series|show|program|sitcom|anime|manga|franchise',game:'game|video game',food:'food|dish|cuisine|snack|dessert|meal'};
 const FILLER=new Set('a an the of in from that who whose with for to or and one name something someone type kind sort writes you can might find found thing'.split(' '));
-const detMem=new Map(),DET_KEY='dillionDetectV1';
+const detMem=new Map(),DET_KEY='dillionDetectV2';
 function detRead(){try{return JSON.parse(localStorage.getItem(DET_KEY)||'{}')}catch(e){return {}}}
 function detGet(k){if(detMem.has(k))return detMem.get(k);const e=detRead()[k];if(!e)return undefined;if(Date.now()-e.t>(e.r&&e.r.title?7*864e5:6*36e5))return undefined;detMem.set(k,e.r);return e.r;}
 function detSet(k,r){detMem.set(k,r);const all=detRead();all[k]={t:Date.now(),r};const ks=Object.keys(all);if(ks.length>400)ks.sort((a,b)=>all[a].t-all[b].t).slice(0,100).forEach(x=>delete all[x]);try{localStorage.setItem(DET_KEY,JSON.stringify(all));}catch(e){}}
@@ -747,9 +748,26 @@ async function wdClasses(qid){
   if(sup.length){const sx=await wikiFetchJSON(WD_EP+'?'+new URLSearchParams({action:'wbgetentities',ids:[...new Set(sup)].slice(0,20).join('|'),props:'labels',languages:'en',format:'json',origin:'*'}));Object.values(sx?.entities||{}).forEach(x=>x.labels?.en&&out.push(x.labels.en.value));}
   return out;
 }
+// A real person, band or album is never a rock / fruit / tool, however many times the keyword appears in its categories.
+const PERSON_CAT=/\b(author|writer|poet|playwright|painter|architect|scientist|inventor|philosopher|person|people|player|president|artist|singer|actor|actress|director|musician|rapper|composer|athlete|chef|comedian|politician|monarch|leader|explorer|astronaut|driver|racer|coach|designer)\b/i;
+const MEDIA_CAT=/\b(movie|film|book|game|tv|television|series|show|anime|manga|cartoon|character|band|music|musical|song|album|dance|artist|instrument|genre|boss|superhero|play|painting|brand|company|console|arcade|font|holiday|mob|pokemon)\b/i;
+const personArticle=e=>e.wd.includes('human')||e.cats.some(c=>/\b\d{3,4}s? (births|deaths)\b|^living people$/i.test(c));
+const musicArticle=e=>e.cats.some(c=>/\b(music|musical (groups|duos|trios|ensembles)|albums?|songs|singles|bands|discographies|genres)\b/i.test(c));
+// head noun of a category / description / first sentence: "Czech rock singers" -> singers, "Birds of New Zealand" -> birds
+function headWord(s){return String(s).split(/[,.;(:]| (?:of|in|from|by|for|that|which|who|with|set|based|about|during|composed|made|found|used|formed|where|having|containing|on|at) /i)[0].trim().split(/\s+/).pop().toLowerCase();}
+function leadNP(lead){const m=/\b(?:is|was|are|were)\s+(?:an?|the)?\s*(.+)/i.exec(String(lead).split(/[.!?]\s/)[0]);return m?m[1]:'';}
 function fitCheck(q,e){
   const rule=catRuleFor(q),model=MODEL_CATS.includes(q.category),biz=/manufacturers?|automakers?|companies|brands?/i;
   const mfrLead=model&&/\b(automobile|vehicle|car|motorcycle|truck) manufacturer|\bautomaker\b/i.test(e.lead);
+  const ct=norm(q.category||'');
+  if(!PERSON_CAT.test(ct)&&personArticle(e))return false;
+  if(!MEDIA_CAT.test(ct)&&musicArticle(e))return false;
+  if(rule&&!CAT_RULES[q.category]){   // generic rule: the category word must be what the thing IS, not just appear somewhere in its name
+    const hit=x=>rule.test(headWord(x));
+    if(e.cats.some(hit)||(e.desc&&hit(e.desc))||e.wd.some(hit)||(e.lead.length>20&&hit(leadNP(e.lead))))return true;
+    const own=new RegExp(bareTitle(e.title).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'ig'),lo=x=>rule.test(String(x).replace(own,' '));  // ignore the article's own name ("Rock Island")
+    return [e.cats.some(lo),!!e.desc&&lo(e.desc),e.wd.some(lo),e.lead.length>20&&lo(e.lead.slice(0,160))].filter(Boolean).length>=2;
+  }
   if(rule)return e.cats.some(c=>rule.test(c)&&!(model&&biz.test(c)))||!!(e.desc&&rule.test(e.desc)&&!(model&&/manufacturer|automaker|company/i.test(e.desc)))||e.wd.some(l=>rule.test(l)&&!(model&&biz.test(l)))||(e.lead.length>20&&rule.test(e.lead)&&!mfrLead);
   const gs=fitGroups(q);if(!gs.length)return false;
   const hay=[...e.cats,e.desc,e.lead.slice(0,240),...e.wd].join(' ; ');

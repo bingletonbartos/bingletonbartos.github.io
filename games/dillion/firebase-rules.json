@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "dillion": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}

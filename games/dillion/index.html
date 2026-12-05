@@ -104,7 +104,7 @@
 <section id="home" class="screen active">
  <div class="home-card panel">
   <div class="kicker">SEVEN PROMPTS · ONE LONG DESCENT</div>
-  <h1 class="home-title">Dillion</h1>
+  <h1 class="home-title">GO DEEPER.</h1>
   <p class="home-desc">The obvious answer keeps you near the surface. The answer nobody else thought of sends you down into the dark. Find the rarest answer you can.</p>
   <div class="home-actions"><button class="primary" id="dailyStart">▼ DAILY DIVE</button><button id="practiceStart">FISH TANK</button><button id="lobbyOpen">LOCAL LOBBY</button></div>
   <div class="home-note"><span id="bestLabel">PERSONAL BEST: 0 m</span> &nbsp;·&nbsp; 7 PROMPTS &nbsp;·&nbsp; 25 SECONDS EACH</div>
@@ -287,6 +287,12 @@ const CUSTOM_QUESTIONS = [
 const $=id=>document.getElementById(id);
 function storageGet(key,fallback=''){try{const v=localStorage.getItem(key);return v===null?fallback:v;}catch(e){return fallback;}}
 function storageSet(key,value){try{localStorage.setItem(key,value);return true;}catch(e){return false;}}
+// ---- dive depth tuning: every answer sinks DEPTH_SCALE x as far, and the lake runs a little past a perfect dive ----
+// (zone names, landmarks and rank cut-offs below are tuned for DEPTH_SCALE=2)
+const DEPTH_SCALE=2,METRES_PER_POINT=20*DEPTH_SCALE,STREAK_BONUS_M=100*DEPTH_SCALE,DEATH_GAP_M=3000*DEPTH_SCALE;
+const MAX_DIVE_M=7*100*METRES_PER_POINT+STREAK_BONUS_M*21; // seven ONE IN A DILLIONs in a row with the full streak bonus = 32,200 m
+const LAKE_FLOOR_M=Math.ceil(MAX_DIVE_M*1.06/100)*100;     // the lake bottom sits a little past that = 34,200 m
+(function(){if(storageGet('dillionBestScale','')!==String(DEPTH_SCALE)){storageSet('dillionBest',String(Math.round((Number(storageGet('dillionBest','0'))||0)*DEPTH_SCALE)));storageSet('dillionBestScale',String(DEPTH_SCALE));}})();
 
 const TANK_KEY='dillionFishTankV1';
 const FISH_SPECIES=[
@@ -544,7 +550,7 @@ function startTimer(){
     seconds=Math.max(0,total-elapsed);$('timer').textContent=seconds.toFixed(1);
     $('timer').classList.toggle('low',seconds<Math.min(6,total*.24));
     $('timerFill').style.transform=`scaleX(${seconds/total})`;
-    if(seconds<=0){clearInterval(timer);submitPass(true);}
+    if(seconds<=0){if(answerLookupPending){$('timer').textContent='0.0';return;}clearInterval(timer);submitPass(true);}
   }
   update();timer=setInterval(update,50);
 }
@@ -557,6 +563,7 @@ function answerForms(text){
   if(n.endsWith('es')&&n.length>4)forms.add(n.slice(0,-2));
   if(n.endsWith('s')&&!n.endsWith('ss')&&n.length>3)forms.add(n.slice(0,-1));
   if(n.includes(' '))forms.add(n.replace(/\s+/g,''));
+  if(/\band\b/.test(n)){const x=n.replace(/\band\b/g,' ').replace(/\s+/g,' ').trim();if(x){forms.add(x);forms.add(x.replace(/ /g,''));}}
   return [...forms].filter(Boolean);
 }
 function levenshtein(a,b){
@@ -574,17 +581,12 @@ function levenshtein(a,b){
 function findAnswer(q,text){
   const forms=answerForms(text), canonical=ANSWER_ALIASES[norm(text)];
   if(canonical){const ci=q.answers.findIndex(a=>norm(a)===norm(canonical));if(ci>=0)return ci;}
-  for(let i=0;i<q.answers.length;i++){
-    const a=q.answers[i],af=answerForms(a);
-    if(forms.some(f=>af.includes(f)))return i;
-  }
-  // A unique full-name component is treated as a known shorthand, not a typo.
-  const token=norm(text);
-  if(token.length>=4&&!token.includes(' ')){
-    const hits=[];
-    q.answers.forEach((a,i)=>{const parts=norm(a).split(' ');if(parts.includes(token))hits.push(i);});
-    if(hits.length===1)return hits[0];
-  }
+  for(let i=0;i<q.answers.length;i++){const af=answerForms(q.answers[i]);if(forms.some(f=>af.includes(f)))return i;}
+  const token=norm(text),toks=token.split(' ').filter(Boolean);
+  // typed words all appear in exactly one listed answer ("mustang" -> Ford Mustang, "peanut butter cups" -> Reese's Peanut Butter Cups)
+  if(toks.length&&token.replace(/ /g,'').length>=4){const hits=[];q.answers.forEach((a,i)=>{const p=norm(a).split(' ');if(toks.every(w=>p.includes(w)))hits.push(i);});if(hits.length===1)return hits[0];}
+  // typed more than the listed name ("ford mustang gt" -> Ford Mustang): take the longest listed name fully contained
+  if(toks.length>=2){let best=-1,len=0;q.answers.forEach((a,i)=>{const n=norm(a);if(n.length>=5&&(' '+token+' ').includes(' '+n+' ')&&n.length>len){best=i;len=n.length;}});if(best>=0)return best;}
   return -1;
 }
 function findCorrection(q,text){
@@ -611,9 +613,14 @@ function findCorrection(q,text){
   return sorted[0];
 }
 async function wikiFetchJSON(url,want404){
-  const c=new AbortController(),id=setTimeout(()=>c.abort(),6000);
-  try{const r=await fetch(url,{signal:c.signal,headers:{'Accept':'application/json'}});if(want404&&r.status===404)return 404;if(!r.ok)return null;return await r.json();}
-  catch(e){return null;}finally{clearTimeout(id);}
+  // one retry on network errors / 429 / 5xx so a single hiccup never costs a real answer
+  for(let attempt=0;attempt<2;attempt++){
+    const c=new AbortController(),id=setTimeout(()=>c.abort(),5500);
+    try{const r=await fetch(url,{signal:c.signal,headers:{'Accept':'application/json'}});if(want404&&r.status===404)return 404;if(r.ok)return await r.json();if(r.status<500&&r.status!==429)return null;}
+    catch(e){}finally{clearTimeout(id);}
+    await new Promise(res=>setTimeout(res,350));
+  }
+  return null;
 }
 // Rarity = how rarely people open the article (30-day Wikipedia views). Works for ANY valid answer, listed or not.
 function tierForViews(v){return v>=250000?10:v>=60000?15:v>=15000?30:v>=4000?60:v>=600?85:100;}
@@ -688,36 +695,94 @@ function catRuleFor(q){
   return new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
 }
 let answerLookupPending=false;
-// Resolve typed text to a real Wikipedia article, confirm it belongs in this category, then measure its views.
-async function wikiResolve(q,text){
-  const rule=catRuleFor(q);if(!rule)return null;
-  const ep='https://en.wikipedia.org/w/api.php';
-  const o=await wikiFetchJSON(ep+'?'+new URLSearchParams({action:'opensearch',search:text,limit:'8',redirects:'resolve',format:'json',origin:'*'}));
-  if(!o)return {unavailable:true};
-  const titles=o[1]||[],forms=answerForms(text),toks=norm(text).split(' ').filter(Boolean);
-  const title=titles.find(t=>answerForms(t).some(f=>forms.includes(f)))||titles.find(t=>{const tt=norm(t).split(' ');return toks.length&&toks.every(w=>tt.includes(w));});
-  if(!title)return null;
-  const p=await wikiFetchJSON(ep+'?'+new URLSearchParams({action:'query',prop:'categories|extracts',cllimit:'max',exintro:'1',explaintext:'1',exsentences:'2',titles:title,redirects:'1',format:'json',origin:'*'}));
-  if(!p)return {unavailable:true};
-  const page=Object.values(p?.query?.pages||{})[0];if(!page||page.missing!==undefined)return null;
-  const cats=(page.categories||[]).map(c=>c.title.replace(/^Category:/,'')).filter(c=>!/stubs?$|^(articles|all articles|wikipedia|webarchive|cs1|use |short description|commons|pages)/i.test(c));
-  if(cats.some(c=>/disambiguation|^lists? of/i.test(c)))return null;
-  const lead=String(page.extract||'');
-  // Wikipedia often files valid niche answers under a related category (e.g. "Chocolate bars"
-  // instead of "Candy", or "Sports cars" instead of "Vehicles"). Check both categories and
-  // the article's own lead paragraph, but never accept a page solely because its title matches.
-  const modelLikePrompt=['vehicle','car model','Japanese car model','American car model','German car model','British car model','supercar','motorcycle model','pickup truck model','sneaker model'].includes(q.category);
-  // Do not mistake a carmaker's page for an actual vehicle/model. Model pages can still
-  // qualify through a concrete vehicle category such as Sports cars, Sedans, or Pickup trucks.
-  const categoryMatch=cats.some(c=>rule.test(c)&&(!modelLikePrompt||!/(manufacturers?|automakers?|companies|brands?)/i.test(c)));
-  const leadIsManufacturer=modelLikePrompt&&/\b(automobile|vehicle|car|motorcycle|truck) manufacturer|\bautomaker\b/i.test(lead);
-  const leadMatch=lead.length>20&&rule.test(lead)&&!leadIsManufacturer;
-  if(!categoryMatch&&!leadMatch)return null;
-  const [views,freq]=await Promise.all([wikiPageViews(page.title),wordFreq(page.title)]);
-  // Page/category verification is enough to accept the answer. Popularity lookups can fail
-  // independently, so missing metrics must not turn a real answer into a rejection.
-  return {title:page.title,views,freq};
+// ===== DETECT-START: staged, multi-signal answer verification (no answer lists) =====
+// 1) find candidate articles three ways (title prefix incl. redirects, full-text search, "did you mean"),
+// 2) follow disambiguation pages, 3) check fit from categories + short description + lead sentence,
+// 4) if still unsure, ask Wikidata what the thing actually IS, 5) measure rarity. Verdicts are cached.
+const WIKI_EP='https://en.wikipedia.org/w/api.php',WD_EP='https://www.wikidata.org/w/api.php';
+const MODEL_CATS=['vehicle','car model','Japanese car model','American car model','German car model','British car model','supercar','motorcycle model','pickup truck model','sneaker model'];
+const NAT_WORDS={japanese:'japan|japanese',american:'america|american|united states',german:'german|germany',british:'british|united kingdom|england|english|scottish|welsh',french:'french|france',italian:'italian|italy',korean:'korea|korean',chinese:'chinese|china',swedish:'swedish|sweden',russian:'russian|russia',australian:'australia|australian',canadian:'canada|canadian',spanish:'spanish|spain',mexican:'mexico|mexican',indian:'indian|india'};
+const BIZ_WORDS='brand|company|companies|manufacturer|maker|marque|corporation|firm|label|chain|publisher|developer|tuner|tuning|business|studio';
+const SYN_WORDS={brand:BIZ_WORDS,company:BIZ_WORDS,manufacturer:BIZ_WORDS,maker:BIZ_WORDS,character:'character|protagonist|antagonist|villain|hero',artist:'artist|singer|musician|rapper|composer|band|group',author:'author|writer|novelist|poet',model:'model|car|automobile|vehicle|truck|motorcycle|sneaker|shoe',series:'series|show|program|sitcom|anime|manga|franchise',game:'game|video game',food:'food|dish|cuisine|snack|dessert|meal'};
+const FILLER=new Set('a an the of in from that who whose with for to or and one name something someone type kind sort writes you can might find found thing'.split(' '));
+const detMem=new Map(),DET_KEY='dillionDetectV1';
+function detRead(){try{return JSON.parse(localStorage.getItem(DET_KEY)||'{}')}catch(e){return {}}}
+function detGet(k){if(detMem.has(k))return detMem.get(k);const e=detRead()[k];if(!e)return undefined;if(Date.now()-e.t>(e.r&&e.r.title?7*864e5:6*36e5))return undefined;detMem.set(k,e.r);return e.r;}
+function detSet(k,r){detMem.set(k,r);const all=detRead();all[k]={t:Date.now(),r};const ks=Object.keys(all);if(ks.length>400)ks.sort((a,b)=>all[a].t-all[b].t).slice(0,100).forEach(x=>delete all[x]);try{localStorage.setItem(DET_KEY,JSON.stringify(all));}catch(e){}}
+function bareTitle(t){return String(t).replace(/\s*\([^)]*\)\s*$/,'').trim();}
+function hintWords(q){return norm(q.category||'').split(' ').filter(w=>w&&!FILLER.has(w)).join(' ');}
+// Works for ANY category (including your CUSTOM_QUESTIONS): every meaningful word of the category must show up in the evidence.
+function fitGroups(q){return hintWords(q).split(' ').filter(Boolean).map(w=>{const st=w.replace(/ies$/,'y').replace(/([^s])s$/,'$1'),re=new RegExp('\\b('+(NAT_WORDS[w]||SYN_WORDS[st]||st.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))+')','i');re.nat=!!NAT_WORDS[w];return re;});}
+function nameScore(text,title){
+  const tf=answerForms(text),full=answerForms(title),bare=answerForms(bareTitle(title));
+  if(tf.some(f=>full.includes(f)||bare.includes(f)))return 3;                       // same name (ignoring "(qualifier)", plurals, "the")
+  const toks=norm(text).split(' ').filter(Boolean),tt=new Set(norm(title).split(' '));
+  return toks.length&&norm(text).replace(/ /g,'').length>=3&&toks.every(w=>tt.has(w))?2:0; // every typed word is in the title
 }
+const bestName=(text,e)=>Math.max(...e.names.map(n=>nameScore(text,n)));
+async function wikiCandidates(query){
+  const [o,s2]=await Promise.all([
+    wikiFetchJSON(WIKI_EP+'?'+new URLSearchParams({action:'opensearch',search:query,limit:'10',format:'json',origin:'*'})),
+    wikiFetchJSON(WIKI_EP+'?'+new URLSearchParams({action:'query',list:'search',srsearch:query,srlimit:'10',srinfo:'suggestion',srprop:'',format:'json',origin:'*'}))]);
+  if(!o&&!s2)return null;
+  return {titles:[...new Set([...(o?.[1]||[]),...(s2?.query?.search||[]).map(x=>x.title)])],suggestion:s2?.query?.searchinfo?.suggestion||''};
+}
+async function wikiEvidence(titles){
+  if(!titles.length)return [];
+  const j=await wikiFetchJSON(WIKI_EP+'?'+new URLSearchParams({action:'query',prop:'categories|description|extracts|pageprops',titles:titles.slice(0,8).join('|'),redirects:'1',clshow:'!hidden',cllimit:'max',ppprop:'wikibase_item|disambiguation',exintro:'1',explaintext:'1',exsentences:'2',exlimit:'max',format:'json',origin:'*'}));
+  if(!j)return null;
+  const froms={};(j.query?.redirects||[]).forEach(r=>(froms[r.to]=froms[r.to]||[]).push(r.from));
+  return Object.values(j.query?.pages||{}).filter(p=>p.missing===undefined).map(p=>{const cats=(p.categories||[]).map(c=>c.title.replace(/^Category:/,''));
+    return {title:p.title,names:[p.title,...(froms[p.title]||[])],cats:cats.filter(c=>!/stubs?$|^(articles|all articles|wikipedia|webarchive|cs1|use |short description|commons|pages)/i.test(c)),
+      desc:String(p.description||''),lead:String(p.extract||''),qid:p.pageprops?.wikibase_item||'',
+      disamb:p.pageprops?.disambiguation!==undefined||cats.some(c=>/disambiguation/i.test(c)),list:/^lists? of /i.test(p.title)||cats.some(c=>/^lists? of/i.test(c)),wd:[]};});
+}
+async function wikiLinks(title){const j=await wikiFetchJSON(WIKI_EP+'?'+new URLSearchParams({action:'query',prop:'links',titles:title,pllimit:'max',plnamespace:'0',format:'json',origin:'*'}));const p=Object.values(j?.query?.pages||{})[0];return (p?.links||[]).map(l=>l.title);}
+// Wikidata: what is this thing an instance of (and what are those classes subclasses of)?
+async function wdClasses(qid){
+  const c=await wikiFetchJSON(WD_EP+'?'+new URLSearchParams({action:'wbgetclaims',entity:qid,property:'P31',format:'json',origin:'*'}));
+  const ids=(c?.claims?.P31||[]).map(x=>x.mainsnak?.datavalue?.value?.id).filter(Boolean).slice(0,8);if(!ids.length)return [];
+  const e=await wikiFetchJSON(WD_EP+'?'+new URLSearchParams({action:'wbgetentities',ids:ids.join('|'),props:'labels|claims',languages:'en',format:'json',origin:'*'}));
+  const out=[],sup=[];Object.values(e?.entities||{}).forEach(x=>{if(x.labels?.en)out.push(x.labels.en.value);(x.claims?.P279||[]).forEach(sc=>{const id=sc.mainsnak?.datavalue?.value?.id;if(id)sup.push(id);});});
+  if(sup.length){const sx=await wikiFetchJSON(WD_EP+'?'+new URLSearchParams({action:'wbgetentities',ids:[...new Set(sup)].slice(0,20).join('|'),props:'labels',languages:'en',format:'json',origin:'*'}));Object.values(sx?.entities||{}).forEach(x=>x.labels?.en&&out.push(x.labels.en.value));}
+  return out;
+}
+function fitCheck(q,e){
+  const rule=catRuleFor(q),model=MODEL_CATS.includes(q.category),biz=/manufacturers?|automakers?|companies|brands?/i;
+  const mfrLead=model&&/\b(automobile|vehicle|car|motorcycle|truck) manufacturer|\bautomaker\b/i.test(e.lead);
+  if(rule)return e.cats.some(c=>rule.test(c)&&!(model&&biz.test(c)))||!!(e.desc&&rule.test(e.desc)&&!(model&&/manufacturer|automaker|company/i.test(e.desc)))||e.wd.some(l=>rule.test(l)&&!(model&&biz.test(l)))||(e.lead.length>20&&rule.test(e.lead)&&!mfrLead);
+  const gs=fitGroups(q);if(!gs.length)return false;
+  const hay=[...e.cats,e.desc,e.lead.slice(0,240),...e.wd].join(' ; ');
+  const missed=gs.filter(g=>!g.test(hay));return !missed.some(g=>g.nat)&&missed.length<=(gs.length>=3?1:0); // a nationality in the category (Japanese…) is never optional
+}
+async function detectFlow(q,text){
+  const typed=norm(text);if(typed.length<2)return null;
+  const seen=new Set();let fuzzy='',miss=null;
+  for(const query of [text,text+' '+hintWords(q)]){
+    const c=await wikiCandidates(query);if(!c)return {unavailable:true};
+    const ranked=c.titles.filter(t=>!seen.has(t)).map(t=>({t,s:nameScore(text,t)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).map(x=>x.t).slice(0,8);
+    ranked.forEach(t=>seen.add(t));
+    if(!ranked.length&&!fuzzy){const lim=typed.length<7?1:2,near=c.titles.map(t=>({t,d:levenshtein(typed,norm(bareTitle(t)))})).filter(x=>x.d>0&&x.d<=lim).sort((a,b)=>a.d-b.d)[0];fuzzy=near?near.t:(c.suggestion&&norm(c.suggestion)!==typed?c.suggestion:'');}
+    if(!ranked.length)continue;
+    let ev=await wikiEvidence(ranked);if(!ev)return {unavailable:true};
+    const dis=ev.filter(e=>e.disamb).slice(0,2);   // "Mars" / "Skor": follow the disambiguation page to the real article
+    if(dis.length){const more=[...new Set((await Promise.all(dis.map(e=>wikiLinks(e.title)))).flat())].filter(t=>!seen.has(t)&&nameScore(text,t)>0).slice(0,8);more.forEach(t=>seen.add(t));if(more.length){const e2=await wikiEvidence(more);if(e2)ev=ev.concat(e2);}}
+    ev=ev.filter(e=>!e.disamb&&!e.list).sort((a,b)=>bestName(text,b)-bestName(text,a));
+    let pick=ev.find(e=>fitCheck(q,e));
+    if(!pick)for(const e of ev.filter(x=>x.qid).slice(0,2)){e.wd=await wdClasses(e.qid);if(fitCheck(q,e)){pick=e;break;}}
+    if(pick){const plain=bareTitle(pick.title)===pick.title,[views,freq]=await Promise.all([wikiPageViews(pick.title),plain?wordFreq(pick.title):null]);return {title:pick.title,views,freq};}
+    miss=miss||ev[0]||null;
+  }
+  if(fuzzy)return {fuzzy};
+  return miss?{miss:{title:miss.title,cats:miss.cats.slice(0,3)}}:null;
+}
+async function wikiResolve(q,text){
+  const key=(q.category||'')+'|'+norm(text),hit=detGet(key);if(hit!==undefined)return hit;
+  const res=await Promise.race([detectFlow(q,text).catch(()=>({unavailable:true})),new Promise(r=>setTimeout(()=>r({unavailable:true}),14000))]);
+  if(!res||!res.unavailable)detSet(key,res);
+  return res;
+}
+// ===== DETECT-END =====
 // Listed answers get the same live rarity measure; the list position is only an offline fallback.
 async function scoreListed(q,idx){
   answerLookupPending=true;$('submitAnswer').disabled=true;$('errorLine').textContent='Measuring how deep that answer goes…';
@@ -734,37 +799,32 @@ async function submitAnswer(){
   const q=round[roundIndex],idx=findAnswer(q,text);
   if(idx>=0){scoreListed(q,idx);return;}
   const correction=findCorrection(q,text);
-  if(correction){
-    pendingCorrection=correction;
-    $('correctionText').textContent=correction.answer;
-    $('correctionWrap').classList.add('show');
-    $('errorLine').textContent='Possible spelling correction. Nothing has been scored yet.';
-    return;
-  }
+  if(correction){pendingCorrection=correction;$('correctionText').textContent=correction.answer;$('correctionWrap').classList.add('show');$('errorLine').textContent='Possible spelling correction. Nothing has been scored yet.';return;}
   answerLookupPending=true;$('submitAnswer').disabled=true;
   $('errorLine').textContent='Checking Wikipedia: is that real, does it fit, and how rare is it?';
   const hit=await wikiResolve(q,text);
   answerLookupPending=false;$('submitAnswer').disabled=false;
   if(shownResult)return;
-  if(hit?.unavailable){$('correctionWrap').classList.remove('show');$('errorLine').textContent='Wikipedia is temporarily unavailable. Your answer was not rejected—try submitting it again.';return;}
-  if(hit){const fam=familiarity(hit.views,hit.freq),pts=fam!==null?tierForFam(fam):30;completePrompt(hit.title,pts,tierFor(pts),false,hit.views,hit.freq);return;}
   $('correctionWrap').classList.remove('show');
-  $('errorLine').textContent=catRuleFor(q)?'Not accepted. No Wikipedia article for that fits this prompt, so it was not scored.':'Not accepted. That answer is not in this prompt’s list and cannot be verified.';
+  if(hit?.unavailable){$('errorLine').textContent='Wikipedia is temporarily unavailable. Your answer was not rejected—try submitting it again.';return;}
+  if(hit?.fuzzy){pendingCorrection={wiki:hit.fuzzy};$('correctionText').textContent=hit.fuzzy;$('correctionWrap').classList.add('show');$('errorLine').textContent='Possible spelling correction from Wikipedia. Nothing has been scored yet.';return;}
+  if(hit?.title){const fam=familiarity(hit.views,hit.freq),pts=fam!==null?tierForFam(fam):30;completePrompt(hit.title,pts,tierFor(pts),false,hit.views,hit.freq);return;}
+  const what=(q.category||'answer').toLowerCase();
+  $('errorLine').textContent=hit?.miss?`Not accepted. Wikipedia’s “${hit.miss.title}” doesn’t look like ${articleFor(what)} ${what}`+(hit.miss.cats.length?` (it’s filed under ${hit.miss.cats.join(', ')}).`:'.'):'Not accepted. No Wikipedia article for that fits this prompt, so it was not scored.';
 }
 let pendingCorrection=null;
 function useCorrection(){
   if(shownResult||!pendingCorrection)return;
-  const q=round[roundIndex],idx=pendingCorrection.index;
-  pendingCorrection=null;
-  scoreListed(q,idx);
+  if(pendingCorrection.wiki){$('answerInput').value=pendingCorrection.wiki;pendingCorrection=null;$('correctionWrap').classList.remove('show');submitAnswer();return;}
+  const q=round[roundIndex],idx=pendingCorrection.index;pendingCorrection=null;scoreListed(q,idx);
 }
 function keepEditing(){pendingCorrection=null;$('correctionWrap').classList.remove('show');$('errorLine').textContent='Edit your answer and submit again. The timer is still running.';$('answerInput').focus();}
 function completePrompt(answer,points,tier,passed,views,freq){const capped=susFlag&&!passed&&points>30;if(capped){points=30;tier=tierFor(30);}streak=(points>=60&&!passed)?streak+1:0;maxStreak=Math.max(maxStreak,streak);const bonus=streak>=2?(streak-1)*STREAK_BONUS_M:0;sfx(passed?'pass':points>=100?'gold':points>=60?'good':points>=30?'ok':'plank');$('correctionWrap').classList.remove('show');clearInterval(timer);shownResult=true;$('answerInput').disabled=true;$('submitAnswer').disabled=true;$('passQuestion').disabled=true;$('errorLine').textContent=passed?'No answer. Dillion stays near the surface.':tier.line;score+=points;const metres=points*METRES_PER_POINT+bonus;if(net.run){netDone=true;netQuestionResult={answer:answer||'',points,metres};}const before=depth;depth+=metres;results.push({prompt:round[roundIndex].prompt,answer:answer||'—',points,tier:tier.name,metres,views,sus:susFlag});updateDepthText();$('tierSeal').textContent=points;$('tierName').textContent=tier.name;$('tierAnswer').textContent=answer||'PASSED';$('tierPoints').textContent=`${points} PTS`;$('tierMeters').textContent=`−${metres.toLocaleString()} METRES`+(bonus?` · STREAK +${bonus}`:'');$('resultBanner').classList.add('show');$('resultBanner').classList.toggle('tier-100',points===100);if(points===100){$('tierSeal').style.animation='goldPulse 1.1s infinite';$('tierName').textContent='★ ONE IN A DILLION ★';}else{$('tierSeal').style.animation='none';}
 animFrom=animDepth;animTarget=depth;animStart=performance.now();animDuration=points===100?2100:1350;$('errorLine').textContent=passed?'PASSED':`${tier.name} · ${metres.toLocaleString()} METRES DOWN`+(views!=null?` · ${views.toLocaleString()} WIKI VIEWS / 30 DAYS`:'')+(freq!=null?` · ${freq<10?freq.toFixed(1):Math.round(freq)} PER MILLION WORDS`:'')+(capped?' · CAPPED: LEFT TAB':'')+(bonus?` · STREAK ×${streak}`:'');$('nextPrompt').textContent=roundIndex===6?'SEE RESULTS →':'NEXT PROMPT →';$('nextPrompt').style.display='inline-flex';if(net.run){$('nextPrompt').disabled=true;$('nextPrompt').textContent='WAITING FOR CREW';lmsg('Answer locked in. Waiting for everyone else…');netProg();}}
 function submitPass(timeout=false){if(shownResult)return;completePrompt('',0,{points:0,name:'NO SCORE',line:timeout?'Time ran out.':'Passed.'},true);}
 function showHint(){const q=round[roundIndex];if(!q||shownResult)return;const answers=q.answers;let hint=answers[Math.min(1,answers.length-1)];$('errorLine').textContent=`HINT: One possible answer starts with “${hint[0]}”.`;}
-function updateDepthText(){setTimeout(netProg,0);$('topDepth').textContent=String(depth).padStart(4,'0')+' m';const pct=Math.min(100,depth/7000*100);$('sceneCaption').textContent=depth===0?'THE SURFACE IS STILL ABOVE YOU':depth<1000?'THE LIGHT IS STARTING TO FADE':depth<3000?'THE WATER IS GETTING DARKER':depth<5000?'THE ABYSS IS OPENING':'THE HADAL DARK';$('zoneLabel').textContent=depth<200?'THE SUNLIT SHALLOWS':depth<1000?'THE TWILIGHT ZONE':depth<4000?'THE MIDNIGHT ZONE':depth<6000?'THE ABYSSAL ZONE':'THE HADAL TRENCH';}
-function finishRound(){clearInterval(timer);renderBadges();netDone=true;netProg();const earned=tankBankRoundPoints();showScreen('finish');const best=Number(storageGet('dillionBest','0'));if(depth>best&&strikes<3)storageSet('dillionBest',String(depth));$('finalDepth').textContent=depth.toLocaleString()+' m';$('finishHeadline').textContent=netDead?'LOST IN THE DARK.':depth>4000?'DAMN U KNOW BALL':'THE DEEP HAS YOU.';$('finishEarnings').textContent=`+${earned} PTS ADDED TO YOUR FISH TANK`+(strikes?` · 👀 LEFT THE TAB ${strikes}×${strikes>=3?' · DILLION DOES NOT TRUST THIS RUN':''}`:'');$('finalRank').textContent=depth>=6000?'HADAL LEGEND':depth>=4000?'ABYSSAL EXPLORER':depth>=2500?'MIDNIGHT DIVER':depth>=1000?'TWILIGHT DRIFTER':'SUNLIT SCOUT';$('answerSheet').innerHTML=results.map((r,i)=>`<div class="answer-item"><div><strong>${i+1}. ${escapeHTML(r.prompt)}</strong><small>${escapeHTML(r.answer)} · ${escapeHTML(r.tier)}${r.views!=null?` · ${r.views.toLocaleString()} views/mo`:''}${r.sus?' · 👀 LEFT TAB':''}</small></div><div class="answer-points">${r.points} pts<small>${r.metres} m</small></div></div>`).join('');$('bestLabel').textContent=`PERSONAL BEST: ${Math.max(best,strikes<3?depth:0).toLocaleString()} m`;}
+function updateDepthText(){setTimeout(netProg,0);$('topDepth').textContent=String(depth).padStart(4,'0')+' m';let z=ZONES[0];for(const zz of ZONES)if(depth>=zz[0])z=zz;$('sceneCaption').textContent=depth===0?'THE SURFACE IS STILL ABOVE YOU':z[2];$('zoneLabel').textContent=z[1];}
+function finishRound(){clearInterval(timer);renderBadges();netDone=true;netProg();const earned=tankBankRoundPoints();showScreen('finish');const best=Number(storageGet('dillionBest','0'));if(depth>best&&strikes<3)storageSet('dillionBest',String(depth));$('finalDepth').textContent=depth.toLocaleString()+' m';$('finishHeadline').textContent=netDead?'LOST IN THE DARK.':depth>4000*DEPTH_SCALE?'DAMN U KNOW BALL':'THE DEEP HAS YOU.';$('finishEarnings').textContent=`+${earned} PTS ADDED TO YOUR FISH TANK`+(strikes?` · 👀 LEFT THE TAB ${strikes}×${strikes>=3?' · DILLION DOES NOT TRUST THIS RUN':''}`:'');$('finalRank').textContent=depth>=20000?'LAKE LEGEND':depth>=6000*DEPTH_SCALE?'HADAL LEGEND':depth>=4000*DEPTH_SCALE?'ABYSSAL EXPLORER':depth>=2500*DEPTH_SCALE?'MIDNIGHT DIVER':depth>=1000*DEPTH_SCALE?'TWILIGHT DRIFTER':'SUNLIT SCOUT';$('answerSheet').innerHTML=results.map((r,i)=>`<div class="answer-item"><div><strong>${i+1}. ${escapeHTML(r.prompt)}</strong><small>${escapeHTML(r.answer)} · ${escapeHTML(r.tier)}${r.views!=null?` · ${r.views.toLocaleString()} views/mo`:''}${r.sus?' · 👀 LEFT TAB':''}</small></div><div class="answer-points">${r.points} pts<small>${r.metres} m</small></div></div>`).join('');$('bestLabel').textContent=`PERSONAL BEST: ${Math.max(best,strikes<3?depth:0).toLocaleString()} m`;}
 function returnHome(){clearInterval(timer);if(typeof leaveLobby==='function')leaveLobby(true);net.run=false;$('board').style.display='none';depth=0;score=0;animDepth=0;animTarget=0;updateDepthText();showScreen('home');$('fishCollection').addEventListener('click',e=>{const card=e.target.closest('[data-fish-id]');if(card){selectedFishId=card.dataset.fishId;tankRender();}});
 document.querySelectorAll('[data-crate]').forEach(btn=>btn.addEventListener('click',()=>openCrate(btn.dataset.crate)));
 tankUpdateWallet();
@@ -828,7 +888,7 @@ function drawDillion(c,x,y,scale,angle,face,t,tint=null){
   c.restore();
 }
 function drawRock(c,x,y,s){c.fillStyle='#203f4a';c.beginPath();c.moveTo(x-s,y);c.lineTo(x-s*.8,y-s*.5);c.lineTo(x-s*.25,y-s*.7);c.lineTo(x+s*.2,y-s*.35);c.lineTo(x+s,y);c.closePath();c.fill();c.fillStyle='#39616a';c.fillRect(x-s*.4,y-s*.4,s*.3,3);}
-function drawLandmarks(c,surface,depth){const things=[{d:250,t:'weed'},{d:700,t:'rock'},{d:1300,t:'log'},{d:2100,t:'wreck'},{d:3400,t:'rock'},{d:4700,t:'wreck2'},{d:5900,t:'vent'},{d:6800,t:'trench'}];for(const o of things){let y=surface+150+(o.d-depth)*.085;if(y<surface+30||y>H+90)continue;let x=(o.d*37)%Math.max(1,W-180)+70;if(o.t==='rock'){drawRock(c,x,y,36+(o.d%50));}else if(o.t==='weed'){c.strokeStyle='#267b63';c.lineWidth=5;for(let j=0;j<5;j++){c.beginPath();c.moveTo(x+j*8,y+30);c.quadraticCurveTo(x-18+j*9,y-5,x-7+j*11,y-26);c.stroke();}}else if(o.t.startsWith('wreck')){c.save();c.translate(x,y);c.rotate(-.15);c.fillStyle='#423c36';c.fillRect(-64,-15,128,31);c.fillStyle='#826346';c.fillRect(-43,-28,28,18);c.fillRect(18,-27,34,16);c.fillStyle='#1d333a';c.fillRect(-28,-9,16,13);c.fillRect(15,-9,16,13);c.restore();}else if(o.t==='log'){c.save();c.translate(x,y);c.rotate(.17);roundedRect(c,-48,-9,96,18,8,'#765a41');c.fillStyle='#9b7a55';c.beginPath();c.arc(-45,0,8,0,Math.PI*2);c.fill();c.restore();}else if(o.t==='vent'){c.fillStyle='#3d5960';c.beginPath();c.moveTo(x-43,y+34);c.lineTo(x-22,y-20);c.lineTo(x+14,y-30);c.lineTo(x+40,y+34);c.fill();for(let b=0;b<4;b++){c.fillStyle='rgba(171,225,204,.18)';c.beginPath();c.arc(x-5+b*11,y-37-b*16,9+b*3,0,Math.PI*2);c.fill();}}else{c.fillStyle='#122f3b';c.fillRect(0,y,W,4);}}}
+function drawLandmarks(c,surface,depth){const things=LAKE_LANDMARKS;for(const o of things){let y=surface+150+(o.d-depth)*.085;if(y<surface+30||y>H+90)continue;let x=(o.d*37)%Math.max(1,W-180)+70;if(o.t==='rock'){drawRock(c,x,y,36+(o.d%50));}else if(o.t==='weed'){c.strokeStyle='#267b63';c.lineWidth=5;for(let j=0;j<5;j++){c.beginPath();c.moveTo(x+j*8,y+30);c.quadraticCurveTo(x-18+j*9,y-5,x-7+j*11,y-26);c.stroke();}}else if(o.t.startsWith('wreck')){c.save();c.translate(x,y);c.rotate(-.15);c.fillStyle='#423c36';c.fillRect(-64,-15,128,31);c.fillStyle='#826346';c.fillRect(-43,-28,28,18);c.fillRect(18,-27,34,16);c.fillStyle='#1d333a';c.fillRect(-28,-9,16,13);c.fillRect(15,-9,16,13);c.restore();}else if(o.t==='log'){c.save();c.translate(x,y);c.rotate(.17);roundedRect(c,-48,-9,96,18,8,'#765a41');c.fillStyle='#9b7a55';c.beginPath();c.arc(-45,0,8,0,Math.PI*2);c.fill();c.restore();}else if(o.t==='vent'){c.fillStyle='#3d5960';c.beginPath();c.moveTo(x-43,y+34);c.lineTo(x-22,y-20);c.lineTo(x+14,y-30);c.lineTo(x+40,y+34);c.fill();for(let b=0;b<4;b++){c.fillStyle='rgba(171,225,204,.18)';c.beginPath();c.arc(x-5+b*11,y-37-b*16,9+b*3,0,Math.PI*2);c.fill();}}else if(o.t==='bones'){c.strokeStyle='#9bb3ae';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(x-100,y+12);c.lineTo(x+100,y+12);c.stroke();for(let k=-3;k<=3;k++){c.beginPath();c.arc(x+k*26,y+12,38-Math.abs(k)*5,Math.PI,0);c.stroke();}c.beginPath();c.arc(x+118,y+8,14,0,Math.PI*2);c.stroke();c.lineCap='butt';}else if(o.t==='anchor'){c.strokeStyle='#52666a';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(x,y-34);c.lineTo(x,y+38);c.moveTo(x-16,y-18);c.lineTo(x+16,y-18);c.stroke();c.beginPath();c.arc(x,y+10,34,.12*Math.PI,.88*Math.PI);c.stroke();c.beginPath();c.arc(x,y-44,9,0,Math.PI*2);c.stroke();c.lineCap='butt';}else if(o.t==='pillars'){for(let k=0;k<3;k++){const h=118-k*26,px=x+k*52;c.fillStyle='#2c4a52';c.fillRect(px,y+36-h,20,h);c.fillStyle='#3a5d66';c.fillRect(px-5,y+36-h,30,9);if(k===1){c.fillStyle='#14282e';c.beginPath();c.moveTo(px,y+36-h);c.lineTo(px+20,y+62-h);c.lineTo(px+20,y+36-h);c.fill();}}}else if(o.t==='crystal'){c.save();c.shadowColor='#7af0e0';c.shadowBlur=22;for(let k=0;k<4;k++){c.fillStyle=k%2?'rgba(122,240,224,.55)':'rgba(176,140,255,.55)';c.beginPath();c.moveTo(x+k*17-20,y+34);c.lineTo(x+k*17-14,y-28-(k*9)%24);c.lineTo(x+k*17-4,y+34);c.fill();}c.restore();}else{c.fillStyle='#122f3b';c.fillRect(0,y,W,4);}}}
 let susFlag=false,streak=0,strikes=0,hiddenAt=0,susT=0,AC=null,muted=storageGet('dillionMute','0')==='1';
 // ---- sound: tiny synth blips, no audio files ----
 function sfx(kind){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const seq={plank:[[220,.12]],ok:[[330,.1],[440,.14]],good:[[392,.1],[523,.1],[659,.18]],gold:[[523,.1],[659,.1],[784,.1],[1047,.45]],pass:[[130,.25]],bad:[[170,.18],[120,.3]]}[kind]||[];let t=AC.currentTime;seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=(kind==='bad'||kind==='pass')?'sawtooth':'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.1,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03);t+=d*.9;});}catch(e){}}
@@ -851,17 +911,34 @@ function flagSus(away){
 // ---- deep-sea wildlife: jellyfish from the twilight zone, an anglerfish in the midnight zone ----
 function drawCreatures(c,t,deep,surface){
   const span=H-surface;
-  if(deep>600){const a=Math.min(.6,(deep-600)/900*.6);for(let i=0;i<4;i++){const L=W+160,x=(((((i*.27+.1)*W+t*(8+i*3)*(i%2?-1:1))%L)+L)%L)-80,y=surface+span*(.3+i*.12)+Math.sin(t*.5+i)*20,r=15+i*3+Math.sin(t*2+i*2)*3;c.save();c.globalAlpha=a;c.fillStyle='rgba(190,160,255,.55)';c.shadowColor='#c5a2ff';c.shadowBlur=18;c.beginPath();c.arc(x,y,r,Math.PI,0);c.quadraticCurveTo(x+r,y+r*.45,x,y+r*.3);c.quadraticCurveTo(x-r,y+r*.45,x-r,y);c.fill();c.shadowBlur=0;c.strokeStyle='rgba(205,185,255,.5)';c.lineWidth=1.5;for(let k=-2;k<=2;k++){const bx=x+k*r*.35;c.beginPath();c.moveTo(bx,y+r*.3);c.bezierCurveTo(bx+Math.sin(t*2+k+i)*7,y+r*1.2,bx-Math.sin(t*2+k)*7,y+r*1.8,bx+Math.sin(t*3+k)*5,y+r*2.5);c.stroke();}c.restore();}}
-  if(deep>2500){const x=((t*34)%(W+360))-180,y=surface+span*.45+Math.sin(t*.6)*26;c.save();c.translate(x,y);c.fillStyle='#143040';c.beginPath();c.ellipse(0,0,46,28,0,0,7);c.fill();c.beginPath();c.moveTo(-40,0);c.lineTo(-68,-16);c.lineTo(-68,16);c.fill();c.strokeStyle='#143040';c.lineWidth=3;c.beginPath();c.moveTo(22,-22);c.quadraticCurveTo(48,-52,70,-30);c.stroke();const g=c.createRadialGradient(70,-30,0,70,-30,28);g.addColorStop(0,'rgba(255,245,170,.95)');g.addColorStop(1,'rgba(255,230,120,0)');c.fillStyle=g;c.beginPath();c.arc(70,-30,28,0,7);c.fill();c.fillStyle='#e8fff2';c.beginPath();c.arc(26,-6,4,0,7);c.fill();for(let k=0;k<5;k++){c.beginPath();c.moveTo(30+k*3,10-k*1.2);c.lineTo(33+k*3,19);c.lineTo(36+k*3,10-k*1.2);c.fill();}c.restore();}
+  if(deep>600*DEPTH_SCALE){const a=Math.min(.6,(deep-600*DEPTH_SCALE)/(900*DEPTH_SCALE)*.6);for(let i=0;i<4;i++){const L=W+160,x=(((((i*.27+.1)*W+t*(8+i*3)*(i%2?-1:1))%L)+L)%L)-80,y=surface+span*(.3+i*.12)+Math.sin(t*.5+i)*20,r=15+i*3+Math.sin(t*2+i*2)*3;c.save();c.globalAlpha=a;c.fillStyle='rgba(190,160,255,.55)';c.shadowColor='#c5a2ff';c.shadowBlur=18;c.beginPath();c.arc(x,y,r,Math.PI,0);c.quadraticCurveTo(x+r,y+r*.45,x,y+r*.3);c.quadraticCurveTo(x-r,y+r*.45,x-r,y);c.fill();c.shadowBlur=0;c.strokeStyle='rgba(205,185,255,.5)';c.lineWidth=1.5;for(let k=-2;k<=2;k++){const bx=x+k*r*.35;c.beginPath();c.moveTo(bx,y+r*.3);c.bezierCurveTo(bx+Math.sin(t*2+k+i)*7,y+r*1.2,bx-Math.sin(t*2+k)*7,y+r*1.8,bx+Math.sin(t*3+k)*5,y+r*2.5);c.stroke();}c.restore();}}
+  if(deep>2500*DEPTH_SCALE){const x=((t*34)%(W+360))-180,y=surface+span*.45+Math.sin(t*.6)*26;c.save();c.translate(x,y);c.fillStyle='#143040';c.beginPath();c.ellipse(0,0,46,28,0,0,7);c.fill();c.beginPath();c.moveTo(-40,0);c.lineTo(-68,-16);c.lineTo(-68,16);c.fill();c.strokeStyle='#143040';c.lineWidth=3;c.beginPath();c.moveTo(22,-22);c.quadraticCurveTo(48,-52,70,-30);c.stroke();const g=c.createRadialGradient(70,-30,0,70,-30,28);g.addColorStop(0,'rgba(255,245,170,.95)');g.addColorStop(1,'rgba(255,230,120,0)');c.fillStyle=g;c.beginPath();c.arc(70,-30,28,0,7);c.fill();c.fillStyle='#e8fff2';c.beginPath();c.arc(26,-6,4,0,7);c.fill();for(let k=0;k<5;k++){c.beginPath();c.moveTo(30+k*3,10-k*1.2);c.lineTo(33+k*3,19);c.lineTo(36+k*3,10-k*1.2);c.fill();}c.restore();}
+}
+// ---- the deep lake: zones, landmarks all the way down, a luminous deep, and a floor just past a perfect dive ----
+const ZONES=[[0,'THE SUNLIT SHALLOWS','THE LIGHT IS STARTING TO FADE'],[400,'THE TWILIGHT ZONE','THE LIGHT IS STARTING TO FADE'],[2000,'THE MIDNIGHT ZONE','THE WATER IS GETTING DARKER'],[8000,'THE ABYSSAL ZONE','THE ABYSS IS OPENING'],[12000,'THE HADAL TRENCH','THE HADAL DARK'],[18000,'THE BLACK WATER','NOTHING HAS LIT THIS FAR DOWN'],[25000,'THE SUNKEN DEEP','SOMETHING OLD LIVES DOWN HERE'],[31000,'THE LAKE FLOOR','THE BOTTOM OF THE LAKE IS CLOSE']];
+const LAKE_LANDMARKS=[[500,'weed'],[1400,'rock'],[2600,'log'],[4200,'wreck'],[6800,'rock'],[9400,'wreck2'],[11800,'vent'],[13600,'trench'],[15500,'bones'],[17200,'anchor'],[19000,'pillars'],[21000,'wreck2'],[22800,'crystal'],[24500,'bones'],[26200,'pillars'],[27800,'vent'],[29200,'crystal'],[30600,'anchor'],[31800,'trench']].map(([d,t])=>({d,t}));
+function darkAt(d){const base=7200*DEPTH_SCALE,a=d/base*.88;if(a<.94)return a;const k=base*.94/.88;return Math.min(.985,.94+(d-k)/(LAKE_FLOOR_M-k)*.045);}
+function drawDeepLife(c,t,deep,surface){
+  const span=H-surface;
+  if(deep>9000){const a=Math.min(.7,(deep-9000)/6000);for(let i=0;i<22;i++){const L=W+40,x=(((i*83.7+t*(6+i%5)*(i%2?1:-1))%L)+L)%L-20,y=surface+span*((i*.137)%1)+Math.sin(t+i)*8,col=`hsla(${170+(i*23)%90},90%,70%,${a*.5})`;c.fillStyle=col;c.shadowColor=col;c.shadowBlur=10;c.beginPath();c.arc(x,y,2+i%3,0,7);c.fill();}c.shadowBlur=0;}
+  if(deep>20000){const x=((t*9)%(W+900))-450,y=surface+span*.55+Math.sin(t*.3)*18,a=Math.min(.55,(deep-20000)/6000);c.save();c.globalAlpha=a;c.fillStyle='#02080c';c.beginPath();c.ellipse(x,y,380,70,0,0,7);c.fill();c.beginPath();c.moveTo(x-340,y);c.lineTo(x-520,y-40);c.lineTo(x-520,y+40);c.fill();c.fillStyle='#ffe9a8';c.shadowColor='#ffd66b';c.shadowBlur=16;c.beginPath();c.arc(x+300,y-14,5,0,7);c.arc(x+322,y-14,5,0,7);c.fill();c.restore();}
+}
+// The bottom of the lake only rises into view over the last ~2,000 m of a near-perfect dive (floor is at LAKE_FLOOR_M).
+function drawLakeFloor(c,deep,t){
+  const fy=H*.74+70+(LAKE_FLOOR_M-deep)*.04;if(fy>H+30)return;
+  const g=c.createLinearGradient(0,fy,0,H);g.addColorStop(0,'#10242b');g.addColorStop(.4,'#0a171c');g.addColorStop(1,'#03080b');
+  c.fillStyle=g;c.beginPath();c.moveTo(0,H+4);c.lineTo(0,fy);for(let x=0;x<=W+40;x+=40)c.lineTo(x,fy+Math.sin(x*.021)*9+Math.sin(x*.053+2)*5);c.lineTo(W+40,H+4);c.fill();
+  for(let i=0;i<9;i++)drawRock(c,((i*W/8+37*Math.sin(i*5))%W+W)%W,fy+22+(i%3)*9,20+(i%4)*7);
+  for(let i=0;i<14;i++){const ph=(t*14+i*53)%90;c.fillStyle=`rgba(150,255,225,${.22*(1-ph/90)})`;c.beginPath();c.arc((i*97)%W,fy-8-ph,2+i%3,0,7);c.fill();}
 }
 let maxStreak=0,scareOn=false;
 // ---- badges: unlocked per run, remembered on this device ----
 const BADGES=[
  ['gold','🥇','One in a Dillion','Land a 100-point answer',()=>results.some(r=>r.points===100)],
- ['deep','🕳️','Hadal Diver','Reach 6,000 m',()=>depth>=6000],
+ ['deep','🕳️','Hadal Diver','Reach 12,000 m',()=>depth>=6000*DEPTH_SCALE],
  ['hot','🔥','Hot Streak','Three RARE+ answers in a row',()=>maxStreak>=3],
  ['cuts','💎','Deep Cut Machine','Four answers worth 85+',()=>results.filter(r=>r.points>=85).length>=4],
- ['clean','🧼','Honest Diver','Reach 3,000 m without leaving the tab',()=>depth>=3000&&strikes===0],
+ ['clean','🧼','Honest Diver','Reach 6,000 m without leaving the tab',()=>depth>=3000*DEPTH_SCALE&&strikes===0],
  ['basic','🐟','Basic Plankton','Five answers worth 10 pts',()=>results.filter(r=>r.points===10).length>=5],
  ['shifty','👀','Shifty','Leave the tab twice and survive',()=>strikes===2],
  ['scared','💀','Jumpscared','Get caught leaving the tab three times',()=>false]
@@ -905,7 +982,7 @@ const net={role:'',name:'',pw:'',clientId:null,roomId:null,roster:[],memberList:
   roomsRef:null,roomRef:null,roomListener:null,roomsListener:null,presenceRef:null,heartbeatTimer:null,registering:false,lastStartedSeed:null,networkKey:null};
 // Race tuning. Everyone shares one camera that follows the deepest living diver.
 // Fall more than DEATH_GAP_M behind that diver and you drift off camera and die.
-const METRES_PER_POINT=20,STREAK_BONUS_M=100,DEATH_GAP_M=3000;
+// depth constants now live near the top of the script (DEPTH_SCALE, METRES_PER_POINT, LAKE_FLOOR_M ...)
 let netDead=false,netDeathChecked=-1;
 let netDone=false,netDQ=false,lobbySeed=0,lobbySettings={questionTime:25,cheatDetection:true},lobbyQuestionStartedAt=0,lobbyStartedReady=false,lobbyPendingState=null,netQuestionResult=null;
 let dillionFirebase=null;
@@ -1302,9 +1379,9 @@ function finishRound(){
   if($('finish').classList.contains('active'))return;
   clearInterval(timer);renderBadges();netDone=true;netProg();const earned=tankBankRoundPoints();showScreen('finish');
   const best=Number(storageGet('dillionBest','0'));if(depth>best&&strikes<3)storageSet('dillionBest',String(depth));
-  $('finalDepth').textContent=depth.toLocaleString()+' m';$('finishHeadline').textContent=netDead?'LOST IN THE DARK.':depth>4000?'DAMN U KNOW BALL':'THE DEEP HAS YOU.';
+  $('finalDepth').textContent=depth.toLocaleString()+' m';$('finishHeadline').textContent=netDead?'LOST IN THE DARK.':depth>4000*DEPTH_SCALE?'DAMN U KNOW BALL':'THE DEEP HAS YOU.';
   $('finishEarnings').textContent=`+${earned} PTS ADDED TO YOUR FISH TANK`+(strikes?` · 👀 LEFT THE TAB ${strikes}×${strikes>=3?' · DILLION DOES NOT TRUST THIS RUN':''}`:'');
-  $('finalRank').textContent=depth>=6000?'HADAL LEGEND':depth>=4000?'ABYSSAL EXPLORER':depth>=2500?'MIDNIGHT DIVER':depth>=1000?'TWILIGHT DRIFTER':'SUNLIT SCOUT';
+  $('finalRank').textContent=depth>=20000?'LAKE LEGEND':depth>=6000*DEPTH_SCALE?'HADAL LEGEND':depth>=4000*DEPTH_SCALE?'ABYSSAL EXPLORER':depth>=2500*DEPTH_SCALE?'MIDNIGHT DIVER':depth>=1000*DEPTH_SCALE?'TWILIGHT DRIFTER':'SUNLIT SCOUT';
   $('answerSheet').innerHTML=results.map((r,i)=>`<div class="answer-item"><div><strong>${i+1}. ${escapeHTML(r.prompt)}</strong><small>${escapeHTML(r.answer)} · ${escapeHTML(r.tier)}${r.views!=null?` · ${r.views.toLocaleString()} views/mo`:''}${r.sus?' · 👀 LEFT TAB':''}</small></div><div class="answer-points">${r.points} pts<small>${r.metres} m</small></div></div>`).join('');
   $('bestLabel').textContent=`PERSONAL BEST: ${Math.max(best,strikes<3?depth:0).toLocaleString()} m`;
 }
@@ -1314,7 +1391,7 @@ const multiplayer=diving&&net.run&&net.memberList.length>1;let mp=null;
 if(multiplayer){mp=mpFrame(now,deep);deep=mp.camDeep;}
 // sky and distant shore are still visible above the water
 let sky=ctx.createLinearGradient(0,0,0,surface+30);sky.addColorStop(0,'#82c7ca');sky.addColorStop(.7,'#b0d6c2');sky.addColorStop(1,'#e0d5a4');ctx.fillStyle=sky;ctx.fillRect(0,0,W,surface+30);drawShore(ctx,surface);
-let darkness=Math.min(.94,deep/7200*.88);let water=ctx.createLinearGradient(0,surface,0,H);water.addColorStop(0,`rgb(${Math.round(28-19*darkness)},${Math.round(126-98*darkness)},${Math.round(144-95*darkness)})`);water.addColorStop(.27,`rgb(${Math.round(10-7*darkness)},${Math.round(73-50*darkness)},${Math.round(101-64*darkness)})`);water.addColorStop(1,`rgb(${Math.round(3)},${Math.round(20-15*darkness)},${Math.round(34-20*darkness)})`);ctx.fillStyle=water;ctx.fillRect(0,surface,W,H-surface);
+let darkness=darkAt(deep);let water=ctx.createLinearGradient(0,surface,0,H);water.addColorStop(0,`rgb(${Math.round(28-19*darkness)},${Math.round(126-98*darkness)},${Math.round(144-95*darkness)})`);water.addColorStop(.27,`rgb(${Math.round(10-7*darkness)},${Math.round(73-50*darkness)},${Math.round(101-64*darkness)})`);water.addColorStop(1,`rgb(${Math.round(3)},${Math.round(20-15*darkness)},${Math.round(34-20*darkness)})`);ctx.fillStyle=water;ctx.fillRect(0,surface,W,H-surface);
 // bright rippled water surface
 for(let i=0;i<24;i++){let x=(i*W/20+(t*17*(i%2?1:-1)))%(W+70)-35;let y=surface+Math.sin(t*1.5+i)*3;ctx.strokeStyle=`rgba(205,255,235,${.1+Math.sin(t+i)*.035})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+20+(i%5)*8,y);ctx.stroke();}
 // light shafts fade with depth
@@ -1323,11 +1400,11 @@ ctx.globalAlpha=Math.max(.025,.24-darkness*.24);for(let i=0;i<7;i++){let x=(i+.4
 let boatScale=Math.max(.34,Math.min(1,W/1100));drawBoat(ctx,W*.72,surface-9,boatScale);
 // underwater background shapes
 for(let i=0;i<8;i++){let x=(i*W/7+Math.sin(t*.25+i)*17);drawRock(ctx,x,H+6,45+(i%3)*18);}
-drawLandmarks(ctx,surface,deep);drawCreatures(ctx,t,deep,surface);
+drawLandmarks(ctx,surface,deep);drawCreatures(ctx,t,deep,surface);drawDeepLife(ctx,t,deep,surface);drawLakeFloor(ctx,deep,t);
 // subtle bubbles and plankton drifting upward
 particles.forEach(p=>{p.y-=p.v*(1+darkness*.8);p.x+=Math.sin(t+p.p)*.16;if(p.y<surface+5){p.y=H+Math.random()*120;p.x=Math.random()*W;}ctx.fillStyle=`rgba(185,246,232,${p.a*(1-darkness*.55)})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();});
 // In multiplayer, each crew member gets a fixed seat and a visibly tinted Dillion.
-let progress=Math.min(1,deep/7000);
+let progress=Math.min(1,deep/MAX_DIVE_M);
 let sc=diving?Math.min(.76,Math.max(.52,W/1450)):.78;
 let ang=diving?1.3+Math.sin(t*1.1)*.06:0;
 if(multiplayer){

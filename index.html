@@ -75,22 +75,21 @@
 .clock-date{margin-top:5px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
 @keyframes colon{50%{opacity:.25}}
 @media(max-width:650px){.intro-main{gap:11px}.clock{min-width:98px;padding:8px 11px 7px;border-radius:14px}.clock-time{font-size:22px}.clock-time small{display:none}.clock-time .ampm{display:inline;font-size:.5em}.clock-date{font-size:8px;letter-spacing:1px;margin-top:4px}}
-.icon-box {
-  overflow: hidden;
-}
 
-.icon-box img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 25%;
-}
-
-.gl-emblem img,
-.player-icon img {
-  object-fit: cover;
-  padding: 0;
-}
+/* v4: every game image fills its tile completely and identically.
+   (Replaces the old conflicting icon rules: the image is now pinned to all four edges of the
+   tile and cropped with object-fit:cover, so every tile looks the same whatever the file's shape.) */
+.game{padding:0}
+.game:after{z-index:3}
+.icon-box{position:absolute;z-index:1;inset:0;display:block;padding:0;overflow:hidden;border-radius:inherit;pointer-events:none;background:linear-gradient(150deg,#20283b,#101522)}
+.icon-box:before{display:none}
+.icon-box img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;object-fit:cover;object-position:center;filter:none;transition:transform .35s cubic-bezier(.16,1,.3,1);-webkit-user-drag:none;user-select:none}
+.game:hover .icon-box img,.game:focus-visible .icon-box img{transform:scale(1.06)}
+.icon-fallback{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-5deg)}
+/* title sits on a dark fade at the bottom so it stays readable over any image */
+.game-info{position:absolute;z-index:2;left:0;right:0;bottom:0;width:auto;padding:28px 10px 11px;text-align:center;background:linear-gradient(180deg,transparent,#05070ef2 75%)}
+.game-title{text-shadow:0 1px 6px #000c}
+.gl-emblem img,.player-icon img{object-fit:cover;padding:0}
 </style>
 </head>
 <body>
@@ -142,7 +141,10 @@ function sizeGrid(itemCount){
  const usableWidth=Math.max(1,grid.clientWidth-16),maxColumns=Math.max(1,Math.floor((usableWidth+gap)/(minWidth+gap)));
  const rows=Math.max(1,Math.ceil(itemCount/maxColumns)),columns=itemCount?Math.min(maxColumns,Math.ceil(itemCount/rows)):1;
  const tileWidth=Math.max(1,Math.min(235,(usableWidth-gap*(columns-1))/columns));
- grid.style.setProperty("--grid-columns",columns);grid.style.setProperty("--tile-width",tileWidth+"px");
+ /* every tile gets the same height: roomy (close to square, so icons are barely cropped) when there is space, shrinking only as far as needed to fit */
+ const fit=(grid.clientHeight-16-gap*(rows-1))/rows,minH=window.innerWidth<=650?104:112;
+ const rowH=Math.round(Math.max(minH,Math.min(tileWidth*.85,fit)));
+ grid.style.setProperty("--grid-columns",columns);grid.style.setProperty("--tile-width",tileWidth+"px");grid.style.setProperty("--game-row-height",rowH+"px");
 }
 function render(){const term=search.value.trim().toLowerCase(),matched=GAMES.filter(g=>g.title.toLowerCase().includes(term)&&matchesFilter(g)),games=[...matched.filter(g=>isFav(g.id)),...matched.filter(g=>!isFav(g.id))];grid.innerHTML=games.map((g,i)=>`<button class="game" type="button" data-id="${esc(g.id)}" aria-label="Open ${esc(g.title)}${isFav(g.id)?" (favorite)":""}" style="--accent:${esc(g.accent||"#80f1df")};--accent2:${esc(g.accent2||"#a995ff")};--i:${i}"><span class="icon-box">${g.icon?`<img src="${esc(g.icon)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">`:""}<span class="icon-fallback" style="display:${g.icon?"none":"grid"}">${esc(g.symbol||"✦")}</span></span><span class="shine" aria-hidden="true"></span>${isFav(g.id)?'<span class="fav-badge" aria-hidden="true">★</span>':""}<span class="game-info"><span class="game-title">${esc(g.title)}</span></span></button>`).join("");sizeGrid(games.length);empty.style.display=games.length?"none":"grid";if(!games.length){const nf=filter==="favorites"&&!term;document.getElementById("empty-title").textContent=nf?"No favorites yet":"No games found";document.getElementById("empty-text").textContent=nf?"Open a game and tap the ★ in the bar to pin it here.":"Try another title."}updateCount(games.length)}
 function launch(game){if(launching||!game?.url)return;launching=true;const root=document.documentElement;root.style.setProperty("--launch-accent",game.accent||"#80f1df");document.getElementById("launch-title").textContent=game.title;document.getElementById("launch-symbol").textContent=game.symbol||"✦";launchScreen.style.display="none";void launchScreen.offsetWidth;launchScreen.style.display="";launchScreen.classList.add("active");launchScreen.setAttribute("aria-hidden","false");document.body.classList.add("launch-screen-active");const phase=document.getElementById("launch-phase"),percent=document.getElementById("launch-percent"),started=performance.now(),duration=2000;function tick(now){const progress=Math.min(1,(now-started)/duration);percent.textContent=`${Math.round(progress*100).toString().padStart(2,"0")}%`;phase.textContent=progress<.38?"Opening portal":progress<.76?"Aligning destination":"Entering world";if(progress<1)requestAnimationFrame(tick)}requestAnimationFrame(tick);window.setTimeout(()=>{openPlayer(game);launchScreen.classList.remove("active");launchScreen.setAttribute("aria-hidden","true");document.body.classList.remove("launch-screen-active");launching=false},duration)}

@@ -518,7 +518,7 @@ async function wikiCategoryTitles(category){
 async function wikiPageViews(title){
   // Last 30 days of real English-Wikipedia traffic. null = lookup failed, 0 = no recorded views.
   const day=n=>{const d=new Date(Date.now()-n*86400000);return `${d.getUTCFullYear()}${String(d.getUTCMonth()+1).padStart(2,'0')}${String(d.getUTCDate()).padStart(2,'0')}`;};
-  const j=await wikiFetchJSON(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/${encodeURIComponent(title.replace(/ /g,'_'))}/daily/${day(31)}/${day(1)}`,true);
+  const j=await wikiFetchJSON(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/${encodeURIComponent(title.replace(/ /g,'_'))}/daily/${day(31)}/${day(1)}`,true,true);
   if(j===404)return 0; if(!j)return null;
   return (j.items||[]).reduce((n,x)=>n+(x.views||0),0);
 }
@@ -543,7 +543,11 @@ function startTimer(){
   clearInterval(timer);timerStart=performance.now();
   const total=net.run?lobbySettings.questionTime:25;
   const startedAt=net.run&&lobbyQuestionStartedAt?lobbyQuestionStartedAt:Date.now();
+  let lastTick=performance.now();
   function update(){
+    const nowT=performance.now();
+    if(!net.run&&answerLookupPending)timerStart+=nowT-lastTick;   // paused: add the waiting time back
+    lastTick=nowT;
     const elapsed=net.run?(Date.now()-startedAt)/1000:(performance.now()-timerStart)/1000;
     seconds=Math.max(0,total-elapsed);$('timer').textContent=seconds.toFixed(1);
     $('timer').classList.toggle('low',seconds<Math.min(6,total*.24));
@@ -627,24 +631,29 @@ function _wikiJsonp(url,ms){
     s.src=u.toString();document.head.appendChild(s);
   });
 }
-async function wikiFetchJSON(url,want404){
+const _hostDown={};
+async function wikiFetchJSON(url,want404,fast){
   // Shared school Wi-Fi = shared IP = Wikimedia often answers 429 (slow down). So: back off properly,
   // retry, then fall back to JSONP. Successful answers are cached so repeats cost nothing.
   if(_wikiMem.has(url))return _wikiMem.get(url);
+  let host='';try{host=new URL(url).hostname;}catch(e){}
+  if(fast&&_hostDown[host]&&Date.now()<_hostDown[host])return null;   // that site is blocked/slow right now: don't wait on it
+  const attempts=fast?1:3,tmo=fast?3500:7000;
   const sleep=ms=>new Promise(res=>setTimeout(res,ms));
-  for(let attempt=0;attempt<3;attempt++){
+  for(let attempt=0;attempt<attempts;attempt++){
     let c=null,id=null,wait=500*(attempt+1);
     try{
       c=(typeof AbortController!=='undefined')?new AbortController():null;
-      if(c)id=setTimeout(()=>c.abort(),7000);
+      if(c)id=setTimeout(()=>c.abort(),tmo);
       const r=await fetch(url,c?{signal:c.signal}:{});
       if(want404&&r.status===404){_wikiMem.set(url,404);return 404;}
       if(r.ok){const j=await r.json();if(_wikiMem.size>300)_wikiMem.clear();_wikiMem.set(url,j);return j;}
       if(r.status===429||r.status>=500){const ra=parseFloat(r.headers.get('retry-after'));if(ra>0)wait=Math.min(4000,ra*1000)||wait;}
       else break;   // 403/400 etc: retrying the same request will not help
     }catch(e){}finally{if(id)clearTimeout(id);}
-    if(attempt<2)await sleep(wait);
+    if(attempt<attempts-1)await sleep(wait);
   }
+  if(fast){_hostDown[host]=Date.now()+60000;return null;}
   const j=await _wikiJsonp(url,7000);
   if(j){if(_wikiMem.size>300)_wikiMem.clear();_wikiMem.set(url,j);return j;}
   return null;
@@ -654,7 +663,7 @@ function tierForViews(v){return v>=250000?10:v>=60000?15:v>=15000?30:v>=4000?60:
 async function wordFreq(text){
   // Occurrences per million words of English text (Google Books Ngrams, via Datamuse). null = unknown.
   const n=norm(text);if(!n)return null;
-  const j=await wikiFetchJSON('https://api.datamuse.com/words?'+new URLSearchParams({sp:n,qe:'sp',md:'f',max:'1'}));
+  const j=await wikiFetchJSON('https://api.datamuse.com/words?'+new URLSearchParams({sp:n,qe:'sp',md:'f',max:'1'}),false,true);
   const hit=Array.isArray(j)&&j.find(x=>x.word===n),tag=hit&&(hit.tags||[]).find(t=>/^f:/.test(t));
   return tag?parseFloat(tag.slice(2)):null;
 }
@@ -823,7 +832,10 @@ async function detectFlow(q,text){
 }
 async function wikiResolve(q,text){
   const key=(q.category||'')+'|'+norm(text),hit=detGet(key);if(hit!==undefined)return hit;
-  const res=await Promise.race([detectFlow(q,text).catch(()=>({unavailable:true})),new Promise(r=>setTimeout(()=>r({unavailable:true}),35000))]);
+  let res={unavailable:true};
+  for(let run=0;run<2&&res&&res.unavailable;run++){   // 2nd run reuses everything the 1st run already fetched
+    res=await Promise.race([detectFlow(q,text).catch(()=>({unavailable:true})),new Promise(r=>setTimeout(()=>r({unavailable:true}),20000))]);
+  }
   if(!res||!res.unavailable)detSet(key,res);
   return res;
 }
@@ -846,8 +858,8 @@ async function submitAnswer(){
   const correction=findCorrection(q,text);
   if(correction){pendingCorrection=correction;$('correctionText').textContent=correction.answer;$('correctionWrap').classList.add('show');$('errorLine').textContent='Possible spelling correction. Nothing has been scored yet.';return;}
   answerLookupPending=true;$('submitAnswer').disabled=true;
-  $('errorLine').textContent='Checking Wikipedia: is that real, does it fit, and how rare is it?';
-  const slowTimer=setTimeout(()=>{if(answerLookupPending&&!shownResult)$('errorLine').textContent='Slow connection, still checking Wikipedia…';},6000);
+  $('errorLine').textContent='Checking Wikipedia… (timer is paused)';
+  const slowTimer=setTimeout(()=>{if(answerLookupPending&&!shownResult)$('errorLine').textContent='Slow connection, still checking Wikipedia… (timer is paused)';},6000);
   const hit=await wikiResolve(q,text);
   clearTimeout(slowTimer);
   answerLookupPending=false;$('submitAnswer').disabled=false;

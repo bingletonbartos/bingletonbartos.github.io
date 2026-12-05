@@ -1,1 +1,0 @@
-i fucking mog krillion

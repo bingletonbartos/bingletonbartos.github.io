@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>DILLION</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Nunito:wght@600;700;800;900&family=Press+Start+2P&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Nunito:wght@600;700;800;900&family=Press+Start+2P&display=swap"></noscript>
+<title>DILLION</title><link rel="preconnect" href="https://en.wikipedia.org" crossorigin><link rel="preconnect" href="https://wikimedia.org" crossorigin><link rel="dns-prefetch" href="https://api.datamuse.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Nunito:wght@600;700;800;900&family=Press+Start+2P&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Nunito:wght@600;700;800;900&family=Press+Start+2P&display=swap"></noscript>
 <style>
 :root{--mint:#a9ffc9;--mint2:#68dca0;--ice:#d7fbff;--text:#ecfaff;--muted:#90b6c2;--gold:#ffdf83;--purple:#c5a2ff;--panel:rgba(3,20,32,.88);--edge:rgba(151,229,225,.24);--shadow:0 18px 60px rgba(0,0,0,.38)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#041522;color:var(--text);font-family:Nunito,-apple-system,system-ui,'Helvetica Neue',Arial,sans-serif}button,input,textarea{font:inherit}button{border:1px solid rgba(158,244,229,.5);border-radius:12px;background:rgba(12,53,68,.9);color:#eafff7;padding:12px 18px;font-weight:900;letter-spacing:.04em;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.26);transition:transform .12s,background .12s,border-color .12s}button:hover{background:rgba(25,88,98,.96);border-color:var(--mint);transform:translateY(-2px)}button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.2)}button:disabled{opacity:.4;cursor:default;transform:none}.primary{background:linear-gradient(180deg,#a9f7ca,#55c997);border-color:#d2ffe1;color:#05221f;box-shadow:0 5px 0 #286f63}.primary:hover{background:linear-gradient(180deg,#c5ffda,#6be3ae);color:#05221f}.ghost{background:rgba(5,25,38,.68)}.danger{border-color:rgba(255,134,134,.5);color:#ffc0c0;background:rgba(70,26,36,.75)}
@@ -221,6 +221,8 @@
 
 </div>
 <script src="./firebase-config.js"></script>
+<script src="./answers.js"></script>
+<script id="answers-data"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -841,13 +843,35 @@ async function wikiResolve(q,text){
 }
 // ===== DETECT-END =====
 // Listed answers get the same live rarity measure; the list position is only an offline fallback.
-async function scoreListed(q,idx){
-  answerLookupPending=true;$('submitAnswer').disabled=true;$('errorLine').textContent='Measuring how deep that answer goes…';
-  const name=q.answers[idx],[v,fr]=await Promise.all([wikiPageViews(name),wordFreq(name)]);
-  answerLookupPending=false;$('submitAnswer').disabled=false;
+// INSTANT: answers already in the built-in list are scored from their list position (the list is ordered common -> rare). No network at all.
+function scoreListed(q,idx){
   if(shownResult)return;
-  const fam=familiarity(v,fr),points=fam!==null?tierForFam(fam):scoreIndex(idx,q.answers.length);
-  completePrompt(name,points,tierFor(points),false,v>0?v:null,fr);
+  const name=q.answers[idx],points=scoreIndex(idx,q.answers.length);
+  completePrompt(name,points,tierFor(points),false,null,null);
+}
+// ===== OFFLINE ANSWERS: instant lookups from answers.js (built by build_answers.py). Falls back to live Wikipedia on a miss. =====
+const localIdx={};let lastLocalFuzzy='';
+function localIndex(cat){
+  const D=window.DILLION_ANSWERS;if(!D||!D.cats)return null;
+  const key=String(cat||'');if(localIdx[key]!==undefined)return localIdx[key];
+  const src=D.cats[key];if(!src){localIdx[key]=null;return null;}
+  const map=new Map(),list=[];
+  Object.keys(src).forEach(pts=>{src[pts].forEach(title=>{
+    const n=norm(title);if(!n)return;
+    const e={title,points:Number(pts),n,b:norm(bareTitle(title))};list.push(e);
+    answerForms(title).concat(answerForms(bareTitle(title))).forEach(f=>{if(!map.has(f))map.set(f,e);});
+  });});
+  return localIdx[key]={map,list};
+}
+function localLookup(q,text){
+  const ix=localIndex(q.category);if(!ix)return null;
+  for(const f of answerForms(text)){const e=ix.map.get(f);if(e)return {exact:e};}
+  const token=norm(text),toks=token.split(' ').filter(Boolean);
+  if(toks.length&&token.replace(/ /g,'').length>=4){const hits=ix.list.filter(e=>{const w=e.n.split(' ');return toks.every(x=>w.includes(x));});if(hits.length===1)return {exact:hits[0]};}
+  if(token.length>=4){const lim=token.length<7?1:2;let best=null,bd=99;
+    for(const e of ix.list){if(Math.abs(e.n.length-token.length)>lim&&Math.abs(e.b.length-token.length)>lim)continue;const d=Math.min(levenshtein(token,e.n),levenshtein(token,e.b));if(d>0&&d<=lim&&d<bd){bd=d;best=e;}}
+    if(best)return {fuzzy:best.title};}
+  return null;
 }
 async function submitAnswer(){
   if(shownResult||answerLookupPending)return;
@@ -857,6 +881,9 @@ async function submitAnswer(){
   if(idx>=0){scoreListed(q,idx);return;}
   const correction=findCorrection(q,text);
   if(correction){pendingCorrection=correction;$('correctionText').textContent=correction.answer;$('correctionWrap').classList.add('show');$('errorLine').textContent='Possible spelling correction. Nothing has been scored yet.';return;}
+  const loc=localLookup(q,text);
+  if(loc&&loc.exact){completePrompt(loc.exact.title,loc.exact.points,tierFor(loc.exact.points),false,null,null);return;}
+  if(loc&&loc.fuzzy&&norm(text)!==lastLocalFuzzy){lastLocalFuzzy=norm(text);pendingCorrection={wiki:loc.fuzzy};$('correctionText').textContent=loc.fuzzy;$('correctionWrap').classList.add('show');$('errorLine').textContent='Possible spelling correction. Nothing has been scored yet.';return;}
   answerLookupPending=true;$('submitAnswer').disabled=true;
   $('errorLine').textContent='Checking Wikipedia… (timer is paused)';
   const slowTimer=setTimeout(()=>{if(answerLookupPending&&!shownResult)$('errorLine').textContent='Slow connection, still checking Wikipedia… (timer is paused)';},6000);

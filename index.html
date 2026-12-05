@@ -75,37 +75,23 @@
 .clock-date{margin-top:5px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
 @keyframes colon{50%{opacity:.25}}
 @media(max-width:650px){.intro-main{gap:11px}.clock{min-width:98px;padding:8px 11px 7px;border-radius:14px}.clock-time{font-size:22px}.clock-time small{display:none}.clock-time .ampm{display:inline;font-size:.5em}.clock-date{font-size:8px;letter-spacing:1px;margin-top:4px}}
- /* Keep every game image inside the same fixed square */
 .icon-box {
-  padding: 0 10px 19px;
+  padding: 0;
 }
 
 .icon-box img {
-  width: 78px;
-  height: 78px;
-  max-width: calc(100% - 24px);
-  max-height: calc(100% - 34px);
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
   object-position: center;
 }
 
-/* Smaller, consistent icons on mobile */
-@media (max-width: 650px) {
-  .icon-box img {
-    width: 64px;
-    height: 64px;
-  }
-}
-
-/* Never crop icons in the loading screen or player bar */
-.gl-emblem img {
-  object-fit: contain;
-  padding: 8px;
-}
-
+.gl-emblem img,
 .player-icon img {
-  object-fit: contain;
-  padding: 3px;
+  object-fit: cover;
+  padding: 0;
 }
 </style>
 </head>

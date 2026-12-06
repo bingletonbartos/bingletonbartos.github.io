@@ -150,6 +150,7 @@
 .setting-toggle input{width:18px;height:18px;accent-color:#8ee7bd}
 .settings-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
 .settings-actions button,.setting-row button{font-size:10px;padding:10px 13px}
+.data-status{font:10px 'DM Mono';color:#a9ffc9;letter-spacing:.08em;min-height:14px;margin-top:8px}
 #settingsStatus{font:10px 'DM Mono';color:#a9ffc9;letter-spacing:.08em}
 .settings-danger-zone{border-color:rgba(255,145,145,.24)}
 .settings-danger-zone .settings-group-title{color:#ffb0aa}
@@ -213,6 +214,9 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
   <div class="settings-actions"><button class="primary" id="saveSettings">SAVE SETTINGS</button><button class="ghost" id="resetSettings">RESTORE DEFAULTS</button><span id="settingsStatus" aria-live="polite"></span></div>
   <div class="settings-group settings-danger-zone">
    <div class="settings-group-title">DATA MANAGEMENT</div>
+   <div class="setting-row"><div><label>EXPORT YOUR DATA</label><small>Download a save file with your fish, tank, points, personal best, badges, name, and settings. Keep it as a backup or move it to another device.</small></div><button class="primary" id="exportData">DOWNLOAD SAVE</button></div>
+   <div class="setting-row"><div><label>IMPORT YOUR DATA</label><small>Load a save file you exported earlier. This replaces the Dillion data currently on this device.</small></div><button class="ghost" id="importData">IMPORT SAVE</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+   <div id="dataStatus" class="data-status" aria-live="polite"></div>
    <div class="setting-row"><div><label>RESET FISH TANK</label><small>Remove every fish, decoration, tank upgrade, and tank points. Your other game data stays.</small></div><button class="danger" id="resetTankData">RESET TANK</button></div>
    <div class="setting-row"><div><label>RESET ALL DILLION DATA</label><small>Erase your tank, points, personal best, badges, settings, and other local game data. Shared Firebase answers and online lobby data stay.</small></div><button class="danger" id="resetAllData">RESET ALL DATA</button></div>
   </div>
@@ -436,7 +440,7 @@ function openSettings(){
   $('settingQuestionCount').value=String(diveQuestionCount);$('settingQuestionTime').value=String(diveQuestionTime);
   $('settingHints').checked=showHints;$('settingFont').value=storageGet('dillionFont','round');
   $('settingTheme').value=storageGet('dillionTheme','ocean');$('settingMotion').checked=storageGet('dillionReduceMotion','0')==='1';
-  $('settingsStatus').textContent='';showScreen('settings');
+  $('settingsStatus').textContent='';dataStatus('');showScreen('settings');
 }
 function saveUserSettings(){
   diveQuestionCount=Number($('settingQuestionCount').value);if(![5,7,10,12,15].includes(diveQuestionCount))diveQuestionCount=7;
@@ -462,6 +466,61 @@ function resetAllDillionData(){
   if(!confirm('ARE YOU SURE?\n\nErase ALL Dillion data stored on this device? Your fish, tank, points, best score, badges, and preferences will be erased. The shared Firebase answer cache and online lobby data will NOT be deleted. This cannot be undone.'))return;
   try{Object.keys(localStorage).filter(k=>k.startsWith('dillion')).forEach(k=>localStorage.removeItem(k));}catch(e){}
   location.reload();
+}
+
+// ---- export / import save data ----
+const SAVE_FORMAT='dillion-save',SAVE_VERSION=1,SAVE_KEY_RE=/^dillion[A-Za-z0-9_]*$/,SAVE_SKIP=new Set(['dillionDetectV2']),SAVE_JSON_KEYS=new Set(['dillionFishTankV1','dillionBadges','dillionRecentQuestionIdsV1']),SAVE_MAX_BYTES=3000000;
+function dataStatus(msg,bad){const el=$('dataStatus');if(!el)return;el.textContent=msg;el.style.color=bad?'#ffb58a':'';}
+function collectSaveData(){
+  const data={};
+  try{Object.keys(localStorage).filter(k=>SAVE_KEY_RE.test(k)&&!SAVE_SKIP.has(k)).sort().forEach(k=>{const v=localStorage.getItem(k);if(typeof v==='string')data[k]=v;});}catch(e){}
+  return data;
+}
+function exportDillionData(){
+  const data=collectSaveData(),count=Object.keys(data).length;
+  if(!count){dataStatus('NOTHING TO EXPORT YET - PLAY A DIVE FIRST',true);return;}
+  const payload={format:SAVE_FORMAT,version:SAVE_VERSION,exportedAt:new Date().toISOString(),data};
+  try{
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='dillion-save-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    dataStatus('EXPORTED '+count+' ITEMS ✓');
+  }catch(e){dataStatus('EXPORT FAILED - TRY ANOTHER BROWSER',true);}
+}
+function importDillionData(file){
+  if(!file)return;
+  if(file.size>SAVE_MAX_BYTES){dataStatus('THAT FILE IS TOO BIG TO BE A DILLION SAVE',true);return;}
+  const reader=new FileReader();
+  reader.onerror=()=>dataStatus('COULD NOT READ THAT FILE',true);
+  reader.onload=()=>{
+    let parsed;
+    try{parsed=JSON.parse(String(reader.result));}catch(e){dataStatus('THAT FILE IS NOT VALID JSON',true);return;}
+    const src=parsed&&parsed.format===SAVE_FORMAT&&parsed.data&&typeof parsed.data==='object'&&!Array.isArray(parsed.data)?parsed.data:null;
+    if(!src){dataStatus('NOT A DILLION SAVE FILE',true);return;}
+    const clean={};
+    for(const k of Object.keys(src)){
+      const v=src[k];
+      if(!SAVE_KEY_RE.test(k)||SAVE_SKIP.has(k)||typeof v!=='string')continue;
+      if(SAVE_JSON_KEYS.has(k)){try{JSON.parse(v);}catch(e){continue;}}
+      clean[k]=v;
+    }
+    const n=Object.keys(clean).length;
+    if(!n){dataStatus('NO USABLE DILLION DATA IN THAT FILE',true);return;}
+    if(!confirm('IMPORT SAVE?\n\nThis replaces the Dillion data on this device (fish, tank, points, best score, badges, settings) with the '+n+' items in this file. Export first if you want a backup.\n\nContinue?'))return;
+    const before=collectSaveData();
+    try{
+      Object.keys(before).forEach(k=>localStorage.removeItem(k));
+      Object.keys(clean).forEach(k=>localStorage.setItem(k,clean[k]));
+    }catch(e){
+      try{Object.keys(clean).forEach(k=>localStorage.removeItem(k));Object.keys(before).forEach(k=>localStorage.setItem(k,before[k]));}catch(e2){}
+      dataStatus('IMPORT FAILED - STORAGE FULL OR BLOCKED. YOUR OLD DATA WAS KEPT',true);return;
+    }
+    dataStatus('IMPORTED '+n+' ITEMS ✓ RELOADING...');
+    setTimeout(()=>location.reload(),700);
+  };
+  reader.readAsText(file);
 }
 
 // ---- dive depth tuning: every answer sinks DEPTH_SCALE x as far, and the lake runs a little past a perfect dive ----
@@ -1469,7 +1528,7 @@ answerField.setAttribute('autocapitalize','off');answerField.setAttribute('spell
 answerField.setAttribute('data-gramm','false');answerField.setAttribute('data-gramm_editor','false');
 answerField.setAttribute('data-enable-grammarly','false');answerField.setAttribute('data-lt-active','false');
 answerField.setAttribute('data-ms-editor','false');answerField.spellcheck=false;
-$('useCorrection').onclick=useCorrection;$('editAnswer').onclick=keepEditing;$('diveStart').onclick=()=>makeRound('DIVE');$('practiceStart').onclick=openFishTank;$('settingsOpen').onclick=openSettings;$('settingsBack').onclick=returnHome;$('saveSettings').onclick=saveUserSettings;$('resetSettings').onclick=restoreDefaultSettings;$('resetTankData').onclick=resetFishTankData;$('resetAllData').onclick=resetAllDillionData;$('submitAnswer').onclick=submitAnswer;$('answerInput').addEventListener('input',()=>{if(pendingCorrection){pendingCorrection=null;$('correctionWrap').classList.remove('show');}});$('answerInput').addEventListener('keydown',e=>{if(e.key==='Enter')submitAnswer();});$('passQuestion').onclick=()=>submitPass(false);$('hintButton').onclick=showHint;$('nextPrompt').onclick=()=>{if(net.run){lmsg('The next question starts automatically when everyone has answered.');return;}roundIndex++;if(roundIndex<round.length)loadPrompt();else finishRound();};$('menuButton').onclick=()=>{if($('game').classList.contains('active')&&!net.run){finishRound();}else returnHome();};$('finishMenu').onclick=returnHome;$('finishTank').onclick=openFishTank;$('tankBack').onclick=returnHome;$('tankDive').onclick=()=>makeRound('PRACTICE DIVE');$('upgradeFish').onclick=upgradeSelectedFish;$('deleteFish').onclick=deleteSelectedFish;$('upgradeTank').onclick=upgradeAquarium;document.querySelectorAll('[data-crate]').forEach(btn=>btn.addEventListener('click',()=>openCrate(btn.dataset.crate)));$('closeReveal').onclick=closeReveal;$('crateReveal').addEventListener('click',e=>{if(e.target.id==='crateReveal')closeReveal();});$('feedBtn').onclick=()=>Aquarium.feed();$('lightsBtn').onclick=()=>{const on=Aquarium.toggleLights();$('lightsBtn').textContent=on?'💡 LIGHTS':'🌙 LIGHTS OFF';};$('fishCollection').addEventListener('click',e=>{const b=e.target.closest('[data-fish-id]');if(!b)return;selectedFishId=b.dataset.fishId;tankRender();});document.querySelectorAll('[data-decor]').forEach(b=>b.addEventListener('click',()=>buyDecor(b.dataset.decor)));document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('tank').classList.contains('active')){collectHourlyIncome();tankRender();}});setInterval(()=>{if($('tank').classList.contains('active')){collectHourlyIncome();tankRender();}},60000);$('playAgain').onclick=()=>makeRound(roundMode==='PRACTICE DIVE'?'PRACTICE DIVE':'DIVE');
+$('useCorrection').onclick=useCorrection;$('editAnswer').onclick=keepEditing;$('diveStart').onclick=()=>makeRound('DIVE');$('practiceStart').onclick=openFishTank;$('settingsOpen').onclick=openSettings;$('settingsBack').onclick=returnHome;$('saveSettings').onclick=saveUserSettings;$('resetSettings').onclick=restoreDefaultSettings;$('resetTankData').onclick=resetFishTankData;$('resetAllData').onclick=resetAllDillionData;$('exportData').onclick=exportDillionData;$('importData').onclick=()=>$('importFile').click();$('importFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';importDillionData(f);});$('submitAnswer').onclick=submitAnswer;$('answerInput').addEventListener('input',()=>{if(pendingCorrection){pendingCorrection=null;$('correctionWrap').classList.remove('show');}});$('answerInput').addEventListener('keydown',e=>{if(e.key==='Enter')submitAnswer();});$('passQuestion').onclick=()=>submitPass(false);$('hintButton').onclick=showHint;$('nextPrompt').onclick=()=>{if(net.run){lmsg('The next question starts automatically when everyone has answered.');return;}roundIndex++;if(roundIndex<round.length)loadPrompt();else finishRound();};$('menuButton').onclick=()=>{if($('game').classList.contains('active')&&!net.run){finishRound();}else returnHome();};$('finishMenu').onclick=returnHome;$('finishTank').onclick=openFishTank;$('tankBack').onclick=returnHome;$('tankDive').onclick=()=>makeRound('PRACTICE DIVE');$('upgradeFish').onclick=upgradeSelectedFish;$('deleteFish').onclick=deleteSelectedFish;$('upgradeTank').onclick=upgradeAquarium;document.querySelectorAll('[data-crate]').forEach(btn=>btn.addEventListener('click',()=>openCrate(btn.dataset.crate)));$('closeReveal').onclick=closeReveal;$('crateReveal').addEventListener('click',e=>{if(e.target.id==='crateReveal')closeReveal();});$('feedBtn').onclick=()=>Aquarium.feed();$('lightsBtn').onclick=()=>{const on=Aquarium.toggleLights();$('lightsBtn').textContent=on?'💡 LIGHTS':'🌙 LIGHTS OFF';};$('fishCollection').addEventListener('click',e=>{const b=e.target.closest('[data-fish-id]');if(!b)return;selectedFishId=b.dataset.fishId;tankRender();});document.querySelectorAll('[data-decor]').forEach(b=>b.addEventListener('click',()=>buyDecor(b.dataset.decor)));document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('tank').classList.contains('active')){collectHourlyIncome();tankRender();}});setInterval(()=>{if($('tank').classList.contains('active')){collectHourlyIncome();tankRender();}},60000);$('playAgain').onclick=()=>makeRound(roundMode==='PRACTICE DIVE'?'PRACTICE DIVE':'DIVE');
 $('shareScore').onclick=()=>{const t=`DILLION DIVE\nDepth: ${depth} m\nScore: ${score}/${results.length*100}\n`+results.map((r,i)=>`${i+1}. ${r.prompt} — ${r.answer} (${r.points})`).join('\n');if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>$('shareScore').textContent='COPIED!');else $('shareScore').textContent='COPY NOT AVAILABLE';};
 $('bestLabel').textContent=`PERSONAL BEST: ${Number(storageGet('dillionBest','0')).toLocaleString()} m`;
 
@@ -2358,6 +2417,10 @@ window.__dlxBridge={
     return {status:'saved',title:result.title};
   }
 };
+</script>
+<script src="./dillion-extra.js"></script>
+</body>
+</html>
 </script>
 <script src="./dillion-extra.js"></script>
 </body>

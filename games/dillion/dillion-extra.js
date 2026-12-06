@@ -13,20 +13,18 @@
   const cursors = new Map();
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-  const escapeHtml = value =>
-    String(value).replace(/[&<>"']/g, ch => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
-    }[ch]));
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
 
   function addStyles() {
     if (document.getElementById('dtxStyles')) return;
 
     const style = document.createElement('style');
-
     style.id = 'dtxStyles';
 
     style.textContent = `
@@ -227,18 +225,13 @@
 
         <h2 id="dtxTitle">TOOLS</h2>
 
-        <p>
-          Choose a category and batch size,
-          then run the collection.
-        </p>
+        <p>Choose a category and batch size, then run the collection.</p>
 
         <label for="dillionSeedCategory">CATEGORY</label>
 
         <select id="dillionSeedCategory">
           ${categories.map(c =>
-            `<option value="${escapeHtml(c.category)}">
-              ${escapeHtml(c.category)} — ${escapeHtml(c.wikiCategory)}
-            </option>`
+            `<option value="${escapeHtml(c.category)}">${escapeHtml(c.category)} — ${escapeHtml(c.wikiCategory)}</option>`
           ).join('')}
         </select>
 
@@ -280,26 +273,13 @@
           Ready.
         </div>
 
-        <div id="seedLog" class="seed-log">
-          Ready.
-        </div>
+        <div id="seedLog" class="seed-log">Ready.</div>
 
         <div class="seed-actions">
-          <button class="seed-start" id="seedStartBtn">
-            START
-          </button>
-
-          <button id="seedStopBtn" disabled>
-            STOP
-          </button>
-
-          <button id="seedNextBtn" disabled>
-            NEXT BATCH
-          </button>
-
-          <button id="seedCloseBtn">
-            CLOSE
-          </button>
+          <button class="seed-start" id="seedStartBtn">START</button>
+          <button id="seedStopBtn" disabled>STOP</button>
+          <button id="seedNextBtn" disabled>NEXT BATCH</button>
+          <button id="seedCloseBtn">CLOSE</button>
         </div>
       </section>
     `;
@@ -329,21 +309,48 @@
   }
 
   function openModal() {
-    const ui = ensureModal();
-    if (!ui) return;
+    let ui = null;
+
+    try {
+      ui = ensureModal();
+    } catch (err) {
+      console.error('Dillion tools could not initialize:', err);
+    }
+
+    if (!ui) {
+      addStyles();
+
+      modal = document.createElement('div');
+      modal.id = 'dtxBackdrop';
+
+      modal.innerHTML = `
+        <section id="dtxPanel" role="dialog" aria-modal="true">
+          <h2>TOOLS</h2>
+          <p>The game helper is not available in this copy. Make sure the matching updated game HTML and <b>dillion-extra.js</b> are in the same GitHub folder.</p>
+          <div class="seed-actions">
+            <button id="seedCloseBtn">CLOSE</button>
+          </div>
+        </section>
+      `;
+
+      document.body.appendChild(modal);
+
+      modal.querySelector('#seedCloseBtn')
+        .addEventListener('click', closeModal);
+
+      ui = modal;
+    }
 
     ui.style.display = 'flex';
     status('Ready.');
 
-    ui.querySelector('#seedStartBtn').focus();
+    const start = ui.querySelector('#seedStartBtn');
+    if (start) start.focus();
   }
 
   function closeModal() {
     if (running) return;
-
-    if (modal) {
-      modal.style.display = 'none';
-    }
+    if (modal) modal.style.display = 'none';
   }
 
   function toggleModal() {
@@ -355,23 +362,20 @@
   }
 
   function status(text) {
-    if (modal) {
-      modal.querySelector('#seedStatus').textContent = text;
-    }
+    if (!modal) return;
+
+    const el = modal.querySelector('#seedStatus');
+    if (el) el.textContent = text;
   }
 
   function log(text) {
     if (!modal) return;
 
     const el = modal.querySelector('#seedLog');
-
-    const lines = (
-      el.textContent
-        ? el.textContent.split('\n')
-        : []
-    ).slice(-7);
+    const lines = (el.textContent ? el.textContent.split('\n') : []).slice(-7);
 
     lines.push(text);
+
     el.textContent = lines.join('\n');
     el.scrollTop = el.scrollHeight;
   }
@@ -385,9 +389,7 @@
     modal.querySelector('#seedRejected').textContent = stats.rejected;
 
     modal.querySelector('#seedProgressFill').style.width =
-      total
-        ? `${Math.min(100, stats.scanned / total * 100)}%`
-        : '0%';
+      total ? `${Math.min(100, stats.scanned / total * 100)}%` : '0%';
   }
 
   async function runBatch(nextBatch) {
@@ -464,9 +466,7 @@
         cursors.delete(category);
       }
 
-      log(
-        `Loaded ${batch.titles.length} article candidates for ${category}.`
-      );
+      log(`Loaded ${batch.titles.length} article candidates for ${category}.`);
 
       for (let i = 0; i < batch.titles.length; i++) {
         if (stopRequested) break;
@@ -475,9 +475,7 @@
 
         stats.scanned++;
 
-        status(
-          `Checking ${i + 1}/${batch.titles.length}: ${title}`
-        );
+        status(`Checking ${i + 1}/${batch.titles.length}: ${title}`);
 
         if (api.isBuiltIn(category, title)) {
           stats.skipped++;
@@ -486,10 +484,7 @@
           stats.skipped++;
           log(`SKIP already cached: ${title}`);
         } else {
-          const result = await api.verifyAndSave(
-            category,
-            title
-          );
+          const result = await api.verifyAndSave(category, title);
 
           if (result.status === 'saved') {
             stats.saved++;
@@ -522,11 +517,7 @@
       }
 
     } catch (err) {
-      status(
-        err && err.message
-          ? err.message
-          : 'Something went wrong.'
-      );
+      status(err && err.message ? err.message : 'Something went wrong.');
 
       log(
         `ERROR: ${err && err.message ? err.message : String(err)}`
@@ -548,27 +539,54 @@
   }
 
   function keyName(e) {
-    if (e.code === 'Numpad0') return '0';
+    if (e.code === 'Numpad0' || e.code === 'Digit0') return '0';
+    if (e.code === 'KeyM') return 'm';
+    if (e.code === 'KeyL') return 'l';
 
     return String(e.key || '').toLowerCase();
   }
 
+  let chordInputSnapshot = null;
+  const chordKeys = new Set(['m', 'l', '0']);
+
+  function restoreChordInput() {
+    const snap = chordInputSnapshot;
+    chordInputSnapshot = null;
+
+    if (!snap || !snap.target || !snap.target.isConnected) return;
+
+    const el = snap.target;
+
+    if ('value' in el && el.value !== snap.value) {
+      el.value = snap.value;
+
+      try {
+        el.setSelectionRange(snap.start, snap.end);
+      } catch (_) {}
+
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+
+  // Allows the shortcut to work even while the game's answer field is focused.
+  // Restores the answer field so shortcut letters do not become an answer.
   document.addEventListener('keydown', e => {
+    const key = keyName(e);
     const target = e.target;
 
-    if (
-      target &&
-      (
-        target.isContentEditable ||
-        /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)
-      )
-    ) {
-      return;
-    }
+    const isAnswerField =
+      target && /^(INPUT|TEXTAREA)$/.test(target.tagName);
 
-    const key = keyName(e);
+    if (chordKeys.has(key) && !pressed.has(key)) {
+      if (!chordInputSnapshot && isAnswerField) {
+        chordInputSnapshot = {
+          target,
+          value: target.value,
+          start: target.selectionStart,
+          end: target.selectionEnd
+        };
+      }
 
-    if (['m', 'l', '0'].includes(key)) {
       pressed.add(key);
     }
 
@@ -580,7 +598,11 @@
     ) {
       chordOpen = true;
       e.preventDefault();
+
+      restoreChordInput();
       toggleModal();
+
+      return;
     }
 
     if (
@@ -589,27 +611,28 @@
       modal.style.display !== 'none' &&
       !running
     ) {
+      e.preventDefault();
       closeModal();
     }
-  });
+  }, true);
 
   document.addEventListener('keyup', e => {
-    pressed.delete(keyName(e));
+    const key = keyName(e);
 
-    if (
-      !(
-        pressed.has('m') &&
-        pressed.has('l') &&
-        pressed.has('0')
-      )
-    ) {
-      chordOpen = false;
+    if (chordKeys.has(key)) {
+      pressed.delete(key);
     }
-  });
+
+    if (!pressed.size) {
+      chordOpen = false;
+      chordInputSnapshot = null;
+    }
+  }, true);
 
   window.addEventListener('blur', () => {
     pressed.clear();
     chordOpen = false;
+    chordInputSnapshot = null;
   });
 
 })();

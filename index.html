@@ -91,6 +91,17 @@
 .game-info{position:absolute;z-index:2;left:0;right:0;bottom:0;width:auto;padding:28px 10px 11px;text-align:center;background:linear-gradient(180deg,transparent,#05070ef2 75%)}
 .game-title{text-shadow:0 1px 6px #000c}
 .gl-emblem img,.player-icon img{object-fit:cover;padding:0}
+
+/* Lumin SDK: your games stay on top, the SDK's games sit below and scroll in */
+.collection{flex-direction:column;justify-content:flex-start;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
+.collection>.grid{flex:0 0 100%;min-height:0}
+.grid:empty{display:none}
+.collection>.empty{flex:none}
+.lumin-section{flex:none;width:100%;padding:22px 8px 28px}
+.lumin-head{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.lumin-head h2{margin:0;font-size:11px;font-weight:850;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);white-space:nowrap}
+.lumin-head:after{content:"";flex:1;height:1px;background:#ffffff14}
+#lumin-games{width:100%;min-height:120px}
 </style>
    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3433877994041767"
      crossorigin="anonymous"></script>
@@ -99,7 +110,7 @@
 <div class="space-scene" aria-hidden="true"><div class="aurora"></div><div class="rift"></div><div class="ribbon ribbon-one"></div><div class="ribbon ribbon-two"></div><div class="prism"></div><div class="shard shard-a"></div><div class="shard shard-b"></div><div class="shard shard-c"></div><div class="shard shard-d"></div><div class="floor-grid"></div><div class="floor-glow"></div></div>
 <div class="shell">
 <header><a class="brand" href="#" aria-label="Bing's Universe home"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#80f1df"/><stop offset=".55" stop-color="#a995ff"/><stop offset="1" stop-color="#ff7bb8"/></linearGradient></defs><path d="M32 3 57 17v30L32 61 7 47V17Z" fill="#111725" stroke="url(#lg)" stroke-width="2"/><path d="M18 20h12c8 0 12 4 12 10 0 4-2 7-6 8 5 1 8 4 8 9H18Z" fill="url(#lg)" opacity=".16"/><path d="M22 18v29h13c7 0 11-4 11-10 0-4-2-7-6-8 3-2 4-4 4-7 0-3-3-4-7-4Zm8 7h5c2 0 3 1 3 3s-1 3-3 3h-5Zm0 12h6c3 0 4 1 4 3s-2 3-4 3h-6Z" fill="url(#lg)"/><circle cx="49" cy="13" r="3" fill="#80f1df"/></svg><span><span class="brand-name">BING'S <span>UNIVERSE</span></span><span class="brand-caption">Your game launcher</span></span></a><div class="header-right"><span class="live-dot"></span><span>LOCAL GAME LIBRARY</span></div></header>
-<main><div class="intro"><div class="intro-main"><div class="clock" id="clock" role="timer" aria-label="Current local time"><div class="clock-time" id="clock-time">--:--</div><div class="clock-date" id="clock-date"></div></div><div><p class="kicker">Personal collection</p><h1>Pick your next world.</h1><p class="sub"><a href="mailto:30barmar@manistee.org">Email me about any questions, concerns or inquiries.</a></p></div></div><label class="search-wrap"><svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="game-search" type="search" placeholder="Search your games..." autocomplete="off" aria-label="Search games"></label></div><div class="toolbar" id="toolbar" role="toolbar" aria-label="Filters"></div><section class="collection" aria-label="Game collection"><div class="grid" id="game-grid"></div><div class="empty" id="empty"><div><strong id="empty-title">No games found</strong><span id="empty-text">Try another title.</span></div></div></section></main>
+<main><div class="intro"><div class="intro-main"><div class="clock" id="clock" role="timer" aria-label="Current local time"><div class="clock-time" id="clock-time">--:--</div><div class="clock-date" id="clock-date"></div></div><div><p class="kicker">Personal collection</p><h1>Pick your next world.</h1><p class="sub"><a href="mailto:30barmar@manistee.org">Email me about any questions, concerns or inquiries.</a></p></div></div><label class="search-wrap"><svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="game-search" type="search" placeholder="Search your games..." autocomplete="off" aria-label="Search games"></label></div><div class="toolbar" id="toolbar" role="toolbar" aria-label="Filters"></div><section class="collection" aria-label="Game collection"><div class="grid" id="game-grid"></div><div class="empty" id="empty"><div><strong id="empty-title">No games found</strong><span id="empty-text">Try another title.</span></div></div><div class="lumin-section"><div class="lumin-head"><h2>More games</h2></div><div id="lumin-games"></div></div></section></main>
 <footer><span class="hint">BING'S UNIVERSE <span style="color:#80f1df">/</span> GAME LIBRARY</span><span id="count">0 GAMES</span></footer>
 </div>
 <div id="launch-screen" role="status" aria-live="assertive" aria-hidden="true"><div class="launch-backdrop"></div><div class="launch-stars"></div><div class="launch-flash"></div><div class="launch-content"><div class="launch-emblem"><span id="launch-symbol">✦</span></div><p class="launch-kicker">World transition</p><h2 class="launch-title" id="launch-title">Preparing world</h2><p class="launch-caption">Your next adventure is just ahead</p><div class="launch-meter" aria-hidden="true"><span></span></div><div class="launch-status"><span id="launch-phase">Opening portal</span><strong id="launch-percent">00%</strong></div><div class="launch-coordinates">BING'S UNIVERSE &nbsp;·&nbsp; DESTINATION LOCKED</div></div></div>
@@ -180,5 +191,30 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)addTime();e
 window.addEventListener("popstate",()=>{const id=history.state&&history.state.game,g=id&&GAMES.find(x=>x.id===id);if(g){if(!current||current.id!==g.id)openPlayer(g,false)}else if(current)closePlayer()});
 {const direct=GAMES.find(g=>g.id===location.hash.slice(1));if(direct){history.replaceState(null,"",location.pathname+location.search);openPlayer(direct,true)}}
 </script>
+<script src="https://cdn.jsdelivr.net/gh/luminsdk/script@latest/lumin.min.js"></script>
+<script>
+(function(){
+  var section=document.querySelector('.lumin-section');
+  try{
+    if(!window.Lumin) throw new Error('Lumin SDK not loaded');
+    Lumin.init({container:'#lumin-games',theme:'dark',columns:8,rows:4});
+  }catch(e){
+    console.warn('Lumin:',e);
+    if(section) section.hidden=true;
+  }
+})();
+</script>
+<script>
+        window.addEventListener('error', function(event) {
+          var box = document.getElementById('__gameforge_error');
+          if (!box) {
+            box = document.createElement('div');
+            box.id = '__gameforge_error';
+            box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:10px;z-index:2147483647;padding:12px 14px;border-radius:10px;background:#3a1520;color:#ffe7eb;border:1px solid #b94b60;font:12px/1.5 system-ui;white-space:pre-wrap;box-shadow:0 5px 24px #0005';
+            document.body.appendChild(box);
+          }
+          box.textContent = 'Game error: ' + (event.message || 'Unknown error') + (event.filename ? '\n' + event.filename.split('/').pop() + ':' + event.lineno : '');
+        });
+      </script>
 </body>
 </html>

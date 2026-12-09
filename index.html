@@ -94,7 +94,7 @@
 
 /* Lumin SDK: your games stay on top, the SDK's games sit below and scroll in */
 .collection{flex-direction:column;justify-content:flex-start;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
-.collection>.grid{flex:0 0 100%;min-height:0}
+.collection>.grid{flex:none;height:auto;min-height:0;overflow:visible}
 .grid:empty{display:none}
 .collection>.empty{flex:none}
 .lumin-section{flex:none;width:100%;padding:22px 8px 28px}
@@ -102,6 +102,7 @@
 .lumin-head h2{margin:0;font-size:11px;font-weight:850;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);white-space:nowrap}
 .lumin-head:after{content:"";flex:1;height:1px;background:#ffffff14}
 #lumin-games{width:100%;min-height:120px}
+.lumin-msg{padding:18px;border:1px dashed #ffffff25;border-radius:14px;color:var(--muted);font-size:12px;text-align:center}
 </style>
    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3433877994041767"
      crossorigin="anonymous"></script>
@@ -156,7 +157,7 @@ function sizeGrid(itemCount){
  const rows=Math.max(1,Math.ceil(itemCount/maxColumns)),columns=itemCount?Math.min(maxColumns,Math.ceil(itemCount/rows)):1;
  const tileWidth=Math.max(1,Math.min(235,(usableWidth-gap*(columns-1))/columns));
  /* every tile gets the same height: roomy (close to square, so icons are barely cropped) when there is space, shrinking only as far as needed to fit */
- const fit=(grid.clientHeight-16-gap*(rows-1))/rows,minH=window.innerWidth<=650?104:112;
+ const fit=((grid.parentElement.clientHeight||grid.clientHeight)-16-gap*(rows-1))/rows,minH=window.innerWidth<=650?104:112;
  const rowH=Math.round(Math.max(minH,Math.min(tileWidth*.85,fit)));
  grid.style.setProperty("--grid-columns",columns);grid.style.setProperty("--tile-width",tileWidth+"px");grid.style.setProperty("--game-row-height",rowH+"px");
 }
@@ -191,19 +192,16 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)addTime();e
 window.addEventListener("popstate",()=>{const id=history.state&&history.state.game,g=id&&GAMES.find(x=>x.id===id);if(g){if(!current||current.id!==g.id)openPlayer(g,false)}else if(current)closePlayer()});
 {const direct=GAMES.find(g=>g.id===location.hash.slice(1));if(direct){history.replaceState(null,"",location.pathname+location.search);openPlayer(direct,true)}}
 </script>
-<script src="https://cdn.jsdelivr.net/gh/luminsdk/script@latest/lumin.min.js"></script>
 <script>
-(function(){
-  var section=document.querySelector('.lumin-section');
+function luminFail(why){var el=document.getElementById('lumin-games');if(el)el.innerHTML='<div class="lumin-msg">Lumin games could not load ('+why+'). Check the console, and turn off any ad blocker for this page.</div>'}
+function luminStart(){
   try{
-    if(!window.Lumin) throw new Error('Lumin SDK not loaded');
+    if(!window.Lumin) throw new Error('Lumin is not defined');
     Lumin.init({container:'#lumin-games',theme:'dark',columns:8,rows:4});
-  }catch(e){
-    console.warn('Lumin:',e);
-    if(section) section.hidden=true;
-  }
-})();
+  }catch(e){console.error('Lumin init failed:',e);luminFail(e.message)}
+}
 </script>
+<script src="https://cdn.jsdelivr.net/gh/luminsdk/script@latest/lumin.min.js" onload="luminStart()" onerror="luminFail('script blocked or not found')"></script>
 <script>
         window.addEventListener('error', function(event) {
           var box = document.getElementById('__gameforge_error');

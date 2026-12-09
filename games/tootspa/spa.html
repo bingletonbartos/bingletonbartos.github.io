@@ -1,0 +1,1342 @@
+
+
+Skip to content
+Using Manistee Intermediate School District Mail with screen readers
+Enable desktop notifications for Manistee Intermediate School District Mail.
+   OK  No thanks
+1 of 1,528
+(no subject)
+Inbox
+
+Marshall Bartos <30barmar@manistee.org>
+Attachments
+7:28 PM (0 minutes ago)
+to me
+
+
+
+
+Sent from my iPad
+ One attachment
+  •  Scanned by Gmail
+Anti-virus warning – 1 attachment contains a virus or blocked file. Downloading this attachment is disabled.
+Toot_Spa_Tycoon_3D_BubbleCapture_Ultimate 2.html
+100%
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Toot Spa Tycoon 3D — Fullscreen</title>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+<script>
+// Load Three.js with fallback CDNs so embedded previews are not tied to one host.
+window.__THREE_READY = new Promise(resolve => {
+  const sources = [
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+    'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+    'https://unpkg.com/three@0.128.0/build/three.min.js'
+  ];
+  let index = 0;
+  const next = () => {
+    if (window.THREE) { resolve(true); return; }
+    if (index >= sources.length) { resolve(false); return; }
+    const script = document.createElement('script');
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      script.remove();
+      next();
+    }, 5000);
+    script.src = sources[index++];
+    script.onload = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(!!window.THREE);
+    };
+    script.onerror = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      script.remove();
+      next();
+    };
+    document.head.appendChild(script);
+  };
+  next();
+});
+</script>
+<style>
+:root{--ink:#351e3a;--pink:#ff78a9;--mint:#65e5bf;--gold:#ffd05a;--glass:rgba(255,250,242,.91);--dark:rgba(53,30,58,.92)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#20162c;color:var(--ink);font-family:system-ui,-apple-system,sans-serif;touch-action:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none}
+#topbar{position:absolute;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pill{pointer-events:auto;background:var(--glass);border:2px solid var(--ink);border-radius:15px;padding:8px 12px;box-shadow:3px 3px 0 var(--ink);backdrop-filter:blur(8px);font-weight:800}
+#brand{font:24px Chewy,cursive;color:var(--pink);text-shadow:1px 1px 0 var(--ink);padding:6px 13px}
+#stats{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}.stat{min-width:78px;text-align:center}.stat b{display:block;font-size:17px}.stat small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#735b75}
+#topbuttons{display:flex;gap:7px}.iconbtn{min-width:42px;padding:8px 10px;font-size:16px}
+button{font:inherit;font-weight:800;color:var(--ink);background:var(--gold);border:2px solid var(--ink);border-radius:12px;padding:9px 12px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;touch-action:manipulation;pointer-events:auto}
+button:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
+#objective{position:absolute;top:78px;left:50%;transform:translateX(-50%);max-width:min(92vw,520px);text-align:center;background:var(--dark);color:white;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:7px 12px;font-size:12px;pointer-events:none}
+#crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);opacity:.85;pointer-events:none}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:white;border:1px solid #351e3a;border-radius:2px}#crosshair:before{width:18px;height:2px;top:8px}#crosshair:after{width:2px;height:18px;left:8px}
+#bottom{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+#left-actions,#right-actions{display:flex;gap:8px;align-items:flex-end;pointer-events:auto;flex-wrap:wrap}
+.action{min-width:96px;text-align:center;background:var(--glass)}.action strong{display:block;font-size:15px}.action small{display:block;font-size:10px;color:#735b75}
+#slap{background:var(--pink);font:24px Chewy,cursive;min-width:116px;padding:12px 18px;color:#fff;text-shadow:1px 1px 0 var(--ink)}
+#joystick{position:absolute;left:18px;bottom:calc(94px + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);pointer-events:auto;display:none;touch-action:none}
+#knob{position:absolute;width:48px;height:48px;left:30px;top:30px;border-radius:50%;background:rgba(255,208,90,.9);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+#panel{position:absolute;right:12px;top:86px;bottom:calc(82px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 24px));overflow:auto;background:var(--glass);border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:13px;pointer-events:auto;display:none;backdrop-filter:blur(10px)}
+#panel.open{display:block}#panel h2{font:23px Chewy,cursive;margin:0 0 7px;color:#a83d78}#panel .sub{font-size:12px;color:#735b75;margin:0 0 12px}
+.upgrade{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px dashed rgba(53,30,58,.3)}.upgrade b{display:block;font-size:14px}.upgrade small{display:block;font-size:11px;color:#735b75}.upgrade .upgrade-cost{white-space:nowrap;text-align:right;font-size:12px;font-weight:900;color:#5a355e}.upgrade .upgrade-cost small{display:block;font-size:9px;letter-spacing:.04em;color:#96799a}
+#toast{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);padding:8px 13px;border-radius:12px;background:var(--dark);color:white;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;max-width:90vw}
+#help{position:absolute;left:50%;bottom:calc(75px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(25,18,35,.72);color:white;padding:6px 10px;border-radius:10px;font-size:11px;text-align:center;pointer-events:none;white-space:nowrap}
+#orders{position:absolute;left:12px;top:84px;background:var(--glass);border:2px solid var(--ink);border-radius:12px;padding:7px 10px;font-size:11px;pointer-events:none;max-width:150px}
+@media(pointer:coarse){#joystick{display:block}#help{bottom:calc(205px + env(safe-area-inset-bottom));white-space:normal;max-width:65vw}}
+@media(max-width:700px){#brand{font-size:19px}#topbar{left:7px;right:7px;gap:5px}.pill{padding:6px 8px}.stat{min-width:52px}.stat b{font-size:14px}.stat small{font-size:9px}#topbuttons button{padding:7px 8px}#objective{top:70px;font-size:10px}#orders{top:108px;max-width:120px;font-size:10px}#bottom{left:7px;right:7px;bottom:calc(7px + env(safe-area-inset-bottom))}#left-actions{max-width:46vw}#right-actions{margin-left:auto}.action{min-width:72px;padding:7px 8px}.action strong{font-size:12px}.action small{font-size:9px}#slap{min-width:86px;padding:10px 12px;font-size:20px}}
+
+#panel{width:min(430px,calc(100vw - 24px));padding:14px 15px 16px;top:76px;bottom:calc(78px + env(safe-area-inset-bottom));}
+.shop-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.shop-kicker{font-size:9px;font-weight:1000;letter-spacing:.16em;color:#6b9e8e;margin:1px 0 3px}
+#panel h2{font:25px Chewy,cursive;margin:0;color:#a83d78}
+#panel .sub{margin:3px 0 10px;line-height:1.35}
+.close-shop{background:#fff;border-radius:10px;padding:5px 9px;box-shadow:2px 2px 0 var(--ink)}
+#shopTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border-bottom:2px solid rgba(53,30,58,.16);padding-bottom:9px;margin-bottom:8px}
+#shopTabs .shop-tab{font-size:11px;padding:8px 4px;white-space:nowrap}
+.shop-tab{flex:1;background:#f4e7f2;padding:8px;border-radius:10px;box-shadow:none;border:1px solid rgba(53,30,58,.25)}
+.shop-tab.active{background:#6b3c67;color:#fff;border-color:#6b3c67}
+#shopNote{font-size:11px;color:#735b75;margin:5px 0 8px}
+.shop-item{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center;padding:10px 0;border-top:1px solid rgba(53,30,58,.13)}
+.shop-item b{display:block;font-size:13px}.shop-item small{display:block;font-size:10px;color:#735b75;line-height:1.35;margin-top:2px}
+.shop-buy{min-width:82px;padding:8px 9px;font-size:11px;border-radius:10px;background:#ffd05a;box-shadow:2px 2px 0 var(--ink)}
+.shop-buy:disabled{background:#d9d2d9;color:#625663;opacity:1}
+#interact{background:#d5fff1;border-color:#275b50;box-shadow:3px 3px 0 #275b50;min-width:118px}
+#interact[hidden]{display:none!important}
+#interact strong{font-size:13px}#interact small{color:#315e55}
+@media(max-width:700px){#panel{top:72px;bottom:calc(72px + env(safe-area-inset-bottom));padding:11px}#panel h2{font-size:21px}.shop-item{padding:8px 0}.shop-item b{font-size:12px}.shop-item small{font-size:9px}.shop-buy{min-width:73px;padding:7px 8px}}
+#capture{background:#8ff7eb;border-color:#245f67;box-shadow:3px 3px 0 #245f67;min-width:105px}
+#capture[hidden]{display:none!important}
+#capture strong{font:21px Chewy,cursive;display:block;color:#173f4d}
+#capture small{font-size:10px;color:#245f67}
+#tutorialOpen{background:#dff7ff;min-width:42px}
+#tutorialOverlay{display:none;position:absolute;z-index:40;left:12px;top:calc(116px + env(safe-area-inset-top));width:min(365px,calc(100vw - 24px));pointer-events:none}
+#tutorialOverlay.open{display:block}
+#tutorialCard{pointer-events:auto;background:linear-gradient(145deg,rgba(31,40,65,.97),rgba(65,40,82,.97));color:#fff;border:2px solid rgba(185,255,242,.82);border-radius:18px;padding:15px;box-shadow:0 12px 32px rgba(10,8,20,.38),0 0 0 4px rgba(125,246,223,.12);backdrop-filter:blur(12px)}
+#tutorialEyebrow{font-size:9px;font-weight:1000;letter-spacing:.18em;color:#8ff7df;margin-bottom:5px}
+#tutorialTitle{font:25px Chewy,cursive;color:#ffe19a;line-height:1.08;margin:0 0 7px}
+#tutorialText{font-size:12px;line-height:1.5;color:#f8effb;margin:0 0 10px}
+#tutorialGoal{background:rgba(137,255,229,.12);border:1px solid rgba(137,255,229,.3);border-radius:10px;padding:8px 9px;font-size:11px;line-height:1.4;margin-bottom:10px;color:#d8fff5}
+#tutorialProgress{height:6px;background:rgba(255,255,255,.15);border-radius:10px;overflow:hidden;margin:8px 0 12px}
+#tutorialBar{height:100%;width:0;background:linear-gradient(90deg,#69e9d0,#ffe08b);transition:width .2s}
+#tutorialActions{display:flex;gap:8px;justify-content:space-between;align-items:center}
+#tutorialSkip{background:rgba(255,255,255,.13);color:#fff;border-color:rgba(255,255,255,.5);box-shadow:none;font-size:11px;padding:8px 10px}
+#tutorialNext{background:#ffe08b;font-size:12px;padding:9px 13px}
+#tutorialStepCount{font-size:10px;color:#b9c7df}
+@media(max-width:700px){#tutorialOverlay{top:calc(112px + env(safe-area-inset-top));left:7px;width:min(310px,calc(100vw - 14px))}#tutorialCard{padding:11px}#tutorialTitle{font-size:21px}#tutorialText{font-size:11px}#tutorialGoal{font-size:10px}}
+
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <div id="topbar">
+    <div class="pill" id="brand">TOOT SPA TYCOON</div>
+    <div id="stats">
+      <div class="pill stat"><small>Cash</small><b id="money">$150</b></div>
+      <div class="pill stat"><small>Gas</small><b id="gas">0 / 50</b></div>
+      <div class="pill stat"><small>Jars</small><b id="jars">0</b></div>
+    </div>
+    <div id="topbuttons"><button class="iconbtn" id="tutorialOpen" title="Open field guide">?</button><button class="iconbtn" id="look" title="Mouse look">◎</button><button class="iconbtn" id="full" title="Fullscreen">⛶</button></div>
+  </div>
+  <div id="objective">Loading 3D spa preview…</div>
+  <div id="orders">Captured: <b id="guestCount">1 / 4</b><br>Income: <b id="income">$0/s</b><br>Orders: <b id="served">0</b></div>
+  <div id="crosshair"></div>
+  <div id="joystick"><div id="knob"></div></div>
+  <div id="help">WASD to walk · Q / CAPTURE to bubble-catch · E to use machines · SPACE / SLAP</div>
+  <div id="bottom">
+    <div id="left-actions"><button class="action" id="interact" hidden><strong id="interactTitle">USE</strong><small id="interactHint">Press E</small></button></div>
+    <div id="right-actions"><button class="action" id="capture" hidden><strong>CAPTURE!</strong><small>Q · Bubble snare</small></button><button id="slap"><strong>SLAP!</strong></button></div>
+  </div>
+  <div id="panel" aria-label="Spa business laptop">
+    <div class="shop-head"><div><div class="shop-kicker">TOOT SPA BUSINESS OS</div><h2>Reception laptop</h2><p class="sub">Buy production upgrades that unlock new ways to earn, collect and expand your spa.</p></div><button id="closeShop" class="close-shop" aria-label="Close shop">✕</button></div>
+    <div id="shopTabs"><button class="shop-tab active" data-tab="upgrades">Machines</button><button class="shop-tab" data-tab="build">Build</button><button class="shop-tab" data-tab="research">Research</button><button class="shop-tab" data-tab="contracts">Contracts</button></div>
+    <div id="shopNote">Choose an upgrade to improve production.</div>
+    <div id="upgrades"></div>
+  </div>
+  <div id="toast"></div>
+  <div id="tutorialOverlay" aria-live="polite">
+    <div id="tutorialCard">
+      <div id="tutorialEyebrow">TOOT SPA FIELD GUIDE</div>
+      <h2 id="tutorialTitle">Welcome, owner!</h2>
+      <p id="tutorialText">Learn how to run the spa.</p>
+      <div id="tutorialGoal">Your goal appears here.</div>
+      <div id="tutorialProgress"><div id="tutorialBar"></div></div>
+      <div id="tutorialActions"><button id="tutorialSkip">Skip tutorial</button><span id="tutorialStepCount">1 / 14</span><button id="tutorialNext">Continue →</button></div>
+    </div>
+  </div>
+</div>
+<script>
+(async()=>{
+'use strict';
+const $=id=>document.getElementById(id),R=Math.random;
+
+const threeReady = await window.__THREE_READY;
+if(!threeReady || !window.THREE){$('objective').textContent='Could not load the 3D engine. Connect to the internet and reload; the preview tried three library hosts.';return;}
+$('objective').textContent='Bubble-catch roaming visitors, extract gas from sealed chambers, make jars and grow your spa empire.';
+const S={money:320,gas:0,jars:0,dirtyJars:0,pendingContamination:false,cap:60,capLevel:0,gpp:5,jarPrice:14,priceLevel:0,room:4,roomLevel:0,dues:.52,guests:[],robot:0,processor:0,processorSpeed:0,customerBoost:0,serviceLevel:0,trafficLevel:0,pipeLevel:0,armLevel:0,boothLevel:0,autoTime:0,robotTime:0,duesTime:0,customerTime:0,orders:0,ownedBuilds:{},upgradeLevels:{},caught:0,passiveGas:.42,passiveGasTime:0,gasMultiplier:1,incomeMultiplier:1,flatIncome:0,contaminationChance:.01,captureRange:7.5,autoCapture:false,autoCaptureTime:0,captureSpeed:1};
+const skins=[0xf6c9a0,0xd9a066,0x8d5a3b,0xf2b5a0,0xc68642,0xffd9b3],hairs=[0x3b1f3a,0xe0902b,0x5a3a22,0x6f3c2e,0x2a7f9e];
+const money=n=>'$'+Math.floor(n).toLocaleString();
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xffdbea);scene.fog=new THREE.Fog(0xffdbea,22,42);
+const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,100);camera.rotation.order='YXZ';
+let renderer;
+try {
+ renderer=new THREE.WebGLRenderer({canvas:$('game'),antialias:true,alpha:false,powerPreference:'high-performance'});
+} catch(err) {
+ $('objective').textContent='This preview could not create a WebGL 3D surface. Open the HTML in Safari or Chrome, or run it from your website.';
+ console.error('WebGL startup failed:',err);
+ return;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+if(THREE.sRGBEncoding!==undefined)renderer.outputEncoding=THREE.sRGBEncoding;
+scene.add(new THREE.HemisphereLight(0xfff5ff,0x635078,1.22));
+const sun=new THREE.DirectionalLight(0xfff2e4,1.75);sun.position.set(-7,15,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.00012;sun.shadow.normalBias=.025;scene.add(sun);
+const pinkFill=new THREE.PointLight(0xff82c9,.72,30);pinkFill.position.set(-8,4.6,-5);scene.add(pinkFill);
+const mintFill=new THREE.PointLight(0x5bf4d6,.72,32);mintFill.position.set(8,4.5,-4);scene.add(mintFill);
+const warmFill=new THREE.PointLight(0xffd77d,.48,26);warmFill.position.set(0,4.7,9);scene.add(warmFill);
+const mat=(c,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+const M={floor:mat(0xf5c3df,.36,.08),wall:mat(0xffd7e7,.7,.02),trim:mat(0x6b3c67,.42,.12),wood:mat(0x9b648c,.46,.08),pipe:new THREE.MeshStandardMaterial({color:0x72ebc9,roughness:.22,metalness:.28,transparent:true,opacity:.82}),pipeGlow:mat(0x8ffff0,.22,.18),glass:new THREE.MeshStandardMaterial({color:0x70e9c6,roughness:.08,metalness:.14,transparent:true,opacity:.34}),cageGlass:new THREE.MeshStandardMaterial({color:0x9deeff,roughness:.1,metalness:.12,transparent:true,opacity:.17,depthWrite:false}),cageFrame:mat(0x694b7b,.28,.3),cageLight:mat(0x76ffd1,.22,.18),skin:mat(0xf6c9a0),white:mat(0xffffff),dark:mat(0x38243c),gold:mat(0xffcf55,.24,.22),neonPink:new THREE.MeshStandardMaterial({color:0xff65b9,emissive:0xff3d9c,emissiveIntensity:1.1,roughness:.25}),neonMint:new THREE.MeshStandardMaterial({color:0x6cffdc,emissive:0x18cfae,emissiveIntensity:1.05,roughness:.25}),neonBlue:new THREE.MeshStandardMaterial({color:0x70dfff,emissive:0x269bff,emissiveIntensity:.9,roughness:.25})};
+const box=(w,h,d,m,x,y,z,parent=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;};
+const cyl=(r1,r2,h,m,x,y,z,parent=scene,seg=18)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;};
+const ball=(sx,sy,sz,m,x,y,z,parent=scene)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;};
+const ambientOrbs=[];
+const floor=box(26,.3,26,M.floor,0,-.18,0);floor.receiveShadow=true;
+// Procedural ceramic tile texture: glossy pastel terrazzo with fine grout and subtle speckles.
+const floorCanvas=document.createElement('canvas');floorCanvas.width=512;floorCanvas.height=512;const fctx=floorCanvas.getContext('2d');
+fctx.fillStyle='#f7dce9';fctx.fillRect(0,0,512,512);
+for(let y=0;y<512;y+=64)for(let x=0;x<512;x+=64){fctx.fillStyle=((x+y)/64)%2?'#f9eaf3':'#efd5e9';fctx.fillRect(x+2,y+2,60,60);fctx.strokeStyle='rgba(131,84,133,.20)';fctx.lineWidth=2;fctx.strokeRect(x+2,y+2,60,60);fctx.fillStyle='rgba(255,255,255,.4)';fctx.fillRect(x+8,y+8,22,3);}
+for(let i=0;i<480;i++){const x=R()*512,y=R()*512;fctx.fillStyle=i%3?'rgba(255,255,255,.18)':'rgba(204,138,188,.12)';fctx.beginPath();fctx.arc(x,y,1+R()*2,0,Math.PI*2);fctx.fill();}
+const floorTex=new THREE.CanvasTexture(floorCanvas);floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(5,5);floor.material.map=floorTex;floor.material.color.set(0xffffff);floor.material.roughness=.34;floor.material.needsUpdate=true;
+// Suspended neon ceiling rails, reflected in the polished tile floor.
+for(let x=-10;x<=10;x+=4){const rail=box(.07,.065,22,x%8===0?M.neonMint:M.neonPink,x,5.56,0);rail.material=x%8===0?M.neonMint:M.neonPink;}
+for(const z of [-10,-5,0,5,10]){box(20,.045,.055,M.neonBlue,0,5.48,z);}
+
+// Room walls, bright spa trim, windows, and floor tiles. The rear wall can move as the spa expands.
+let rearWall=box(26,6,.35,M.wall,0,2.8,-13);
+let rearTrim=box(26,.35,.35,M.trim,0,.1,-12.78);
+box(.35,6,26,M.wall,-13,2.8,0);box(.35,6,26,M.wall,13,2.8,0);
+box(.35,.35,26,M.trim,-12.78,.1,0);box(.35,.35,26,M.trim,12.78,.1,0);
+const rearWindows=[];
+function makeCityTexture(seed=0){
+ const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');
+ const sky=x.createLinearGradient(0,0,0,360);sky.addColorStop(0,'#69bce9');sky.addColorStop(.58,'#f8b8cf');sky.addColorStop(1,'#ffe2ad');x.fillStyle=sky;x.fillRect(0,0,640,360);
+ x.fillStyle='rgba(255,248,205,.85)';x.beginPath();x.arc(510,74,34,0,Math.PI*2);x.fill();
+ for(let i=0;i<7;i++){const cx=(i*113+seed*37)%700-30,cy=58+(i%3)*34;x.fillStyle='rgba(255,255,255,.48)';x.beginPath();x.ellipse(cx,cy,48,10,0,0,Math.PI*2);x.fill();}
+ let bx=0;let idx=0;while(bx<640){const w=34+((idx*17+seed*11)%42),h=80+((idx*53+seed*19)%170),y=300-h;
+  const cols=['#5a648b','#6d6b91','#4e6685','#82718f','#506b82'];x.fillStyle=cols[(idx+seed)%cols.length];x.fillRect(bx,y,w,h);
+  x.fillStyle='rgba(255,225,155,.8)';for(let wy=y+14;wy<292;wy+=21)for(let wx=bx+8;wx<bx+w-5;wx+=13){if(((wx+wy+idx)%3)!==0)x.fillRect(wx,wy,5,8);}
+  bx+=w+5;idx++;
+ }
+ x.fillStyle='#394b68';x.fillRect(0,300,640,60);x.fillStyle='rgba(255,255,255,.2)';for(let i=0;i<640;i+=35)x.fillRect(i,304,18,2);
+ return new THREE.CanvasTexture(c);
+}
+function addCityWindows(wallZ,track){
+ const positions=[-9,-3,3,9];
+ positions.forEach((x,i)=>{
+  const image=new THREE.Mesh(new THREE.PlaneGeometry(3.7,2.45),new THREE.MeshBasicMaterial({map:makeCityTexture(i+Math.round(Math.abs(wallZ))),side:THREE.DoubleSide}));
+  image.position.set(x,3.05,wallZ+.19);scene.add(image);track.push(image);
+  const frameZ=wallZ+.25;
+  track.push(box(3.9,.14,.13,M.trim,x,4.34,frameZ));track.push(box(3.9,.14,.13,M.trim,x,1.76,frameZ));
+  track.push(box(.14,2.7,.13,M.trim,x-1.95,3.05,frameZ));track.push(box(.14,2.7,.13,M.trim,x+1.95,3.05,frameZ));
+  track.push(box(.07,2.45,.10,M.gold,x,3.05,frameZ+.02));
+  track.push(box(3.7,.07,.10,M.gold,x,3.05,frameZ+.02));
+ });
+}
+addCityWindows(-13,rearWindows);
+for(let x=-12;x<=12;x+=4){const line=box(.018,.009,24,mat(0xf9dbe7),x,.001,0);line.receiveShadow=true;}
+for(let z=-12;z<=12;z+=4){const line=box(24,.009,.018,mat(0xf9dbe7),0,.002,z);line.receiveShadow=true;}
+// Automatic glass entrance: shoppers enter from the street and leave through these sliding panels.
+const entrance=new THREE.Group();scene.add(entrance);
+box(.18,3.9,.22,M.trim,-1.82,1.95,13.02,entrance);box(.18,3.9,.22,M.trim,1.82,1.95,13.02,entrance);
+box(3.82,.2,.25,M.trim,0,3.9,13.02,entrance);box(3.95,.12,.38,M.gold,0,4.02,13.02,entrance);
+const doorGlass=new THREE.MeshStandardMaterial({color:0xa8ecf4,roughness:.18,metalness:.1,transparent:true,opacity:.56});
+const doorLeft=new THREE.Group(),doorRight=new THREE.Group();entrance.add(doorLeft,doorRight);doorLeft.position.set(-.78,0,13.03);doorRight.position.set(.78,0,13.03);
+box(1.52,3.55,.09,doorGlass,0,1.78,0,doorLeft);box(1.52,3.55,.09,doorGlass,0,1.78,0,doorRight);
+for(const panel of [doorLeft,doorRight]){box(.07,3.55,.13,M.trim,-.73,1.78,.015,panel);box(.07,3.55,.13,M.trim,.73,1.78,.015,panel);box(1.52,.07,.13,M.trim,0,.04,.015,panel);box(1.52,.07,.13,M.trim,0,3.52,.015,panel);}
+box(.08,.9,.12,M.gold,-.55,1.8,-.11,doorLeft);box(.08,.9,.12,M.gold,.55,1.8,-.11,doorRight);
+// A small canopy, welcome sign and path make the entrance read as a real storefront.
+box(5.2,.22,1.8,M.trim,0,4.48,13.7);box(4.9,.13,1.65,M.gold,0,4.61,13.7);
+for(const x of [-2.25,2.25]){cyl(.09,.12,1.25,M.trim,x,3.95,14.25,scene,12);}
+const welcomeCanvas=document.createElement('canvas');welcomeCanvas.width=512;welcomeCanvas.height=160;const wc=welcomeCanvas.getContext('2d');
+wc.fillStyle='#4b315d';wc.fillRect(0,0,512,160);wc.fillStyle='#ffd05a';wc.font='bold 62px system-ui';wc.textAlign='center';wc.fillText('TOOT SPA',256,103);wc.strokeStyle='#fff0bb';wc.lineWidth=8;wc.strokeRect(5,5,502,150);
+const welcome=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.05),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(welcomeCanvas)}));welcome.position.set(0,4.55,14.64);scene.add(welcome);
+// A luminous storefront header and holographic air-flow ribbons give the room a premium spa look.
+const spaSignCanvas=document.createElement('canvas');spaSignCanvas.width=768;spaSignCanvas.height=192;const sctx=spaSignCanvas.getContext('2d');
+const sgrad=sctx.createLinearGradient(0,0,768,192);sgrad.addColorStop(0,'#253858');sgrad.addColorStop(.52,'#65416c');sgrad.addColorStop(1,'#224d58');sctx.fillStyle=sgrad;sctx.fillRect(0,0,768,192);
+sctx.strokeStyle='#8ff7e0';sctx.lineWidth=8;sctx.strokeRect(9,9,750,174);sctx.fillStyle='#ffe5a1';sctx.font='bold 65px system-ui';sctx.textAlign='center';sctx.fillText('BUBBLE CAPTURE SPA',384,91);sctx.fillStyle='#adfff0';sctx.font='bold 26px system-ui';sctx.fillText('CATCH • COLLECT • CREATE',384,143);
+const spaHeader=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(spaSignCanvas)}));spaHeader.position.set(0,4.2,12.93);scene.add(spaHeader);
+for(let i=0;i<18;i++){const orb=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:i%2?0x8fffe3:0xffb6df,transparent:true,opacity:.68}));orb.position.set(-9+R()*18,2.4+R()*2.6,-10+R()*18);scene.add(orb);ambientOrbs.push({mesh:orb,phase:R()*6.28,baseY:orb.position.y});}
+
+// Airier interior: a compact reception nook and only a few accents leave a clear central walkway.
+box(2.25,.82,.78,M.wood,-11.35,.43,5.2);
+box(2.4,.12,.9,M.gold,-11.35,.9,5.2);
+box(1.1,.52,.08,mat(0xff9ec2),-11.35,1.2,4.78);
+box(1.35,.07,.05,M.white,-11.35,1.23,4.72);
+// A small bench is tucked against the side wall rather than occupying the floor centre.
+box(2.15,.23,.62,mat(0x725176),-11.45,.35,-2.5);
+box(2.15,.72,.16,mat(0x9b78a9),-11.45,.78,-2.78);
+for(const x of [-.82,.82])cyl(.045,.045,.38,M.gold,-11.45+x,.17,-2.5,scene,10);
+// Four restrained ceiling fixtures provide even light without filling the ceiling with props.
+for(const x of [-7,0,7]){
+ const z=-7;
+ cyl(.42,.42,.07,M.gold,x,5.42,z);
+ cyl(.055,.055,.42,M.trim,x,5.18,z);
+ ball(.19,.10,.19,mat(0xfff1b0),x,5.37,z);
+ const lamp=new THREE.PointLight(0xffdfb3,.19,8);lamp.position.set(x,4.95,z);scene.add(lamp);
+}
+// Small decorative helpers used by the side-wall plants and framed prints.
+function addPalm(x,z,scale=1){
+ const pot=cyl(.42*scale,.55*scale,.62*scale,mat(0xb77c99),x,.31*scale,z,scene,18);
+ cyl(.44*scale,.44*scale,.08*scale,M.gold,x,.62*scale,z,scene,18);
+ cyl(.09*scale,.14*scale,1.35*scale,mat(0x8e6045),x,.65*scale,z,scene,12);
+ const leaves=mat(0x5ba987);
+ for(let i=0;i<7;i++){
+  const a=i*Math.PI*2/7;
+  const leaf=ball(.15*scale,.66*scale,.22*scale,leaves,x+Math.cos(a)*.34*scale,1.42*scale,z+Math.sin(a)*.34*scale);
+  leaf.rotation.z=-Math.cos(a)*.85;leaf.rotation.x=Math.sin(a)*.65;
+ }
+}
+function addWallArt(x,y,z,rotation=0,color=0x80cce0){
+ const frame=box(1.55,1.22,.12,M.gold,x,y,z);frame.rotation.y=rotation;
+ const picture=box(1.36,1.03,.035,mat(color),x,y,z+(rotation===0?.08:0));picture.rotation.y=rotation;
+ const dot=ball(.15,.15,.05,mat(0xffd05a),x,y,z+.12);dot.rotation.y=rotation;
+}
+for(const x of [-11.55,11.55])addPalm(x,-10.7,.78);
+for(const x of [-11.55,11.55])addPalm(x,9.8,.66);
+addWallArt(-12.74,3.05,-1.8,Math.PI/2,0x83c7df);
+addWallArt(12.74,3.05,-1.8,-Math.PI/2,0xa4cfae);
+// Continuous mint/pink trim and richer wall lighting.
+for(const z of [-9,-3,3,9]){box(.06,3.4,.06,M.neonMint,12.58,3.15,z);box(.06,3.4,.06,M.neonPink,-12.58,3.15,z);}
+for(const x of [-9,-3,3,9]){box(3.1,.045,.045,M.neonMint,x,5.18,-12.55);}
+// A single slim product display stays against the reception wall.
+box(.48,1.22,.62,M.wood,-12.05,.75,6.8);
+box(.52,.08,.68,M.gold,-12.05,1.34,6.8);
+for(let i=0;i<3;i++){
+ cyl(.105,.12,.32,mat([0x80d9c5,0xf59fc0,0xffd05a][i]),-12.05,.55+i*.01,6.55,scene,12);
+ cyl(.055,.055,.07,M.gold,-12.05,.75+i*.01,6.55,scene,10);
+}
+
+
+// A physical business laptop sits on reception; the shop can only be opened nearby.
+const shopLaptop=new THREE.Group();shopLaptop.position.set(-11.35,.96,5.2);scene.add(shopLaptop);
+box(1.02,.055,.66,mat(0x393447,.35,.3),0,0,0,shopLaptop);
+box(.94,.018,.58,mat(0x857b92,.45,.35),0,.04,0,shopLaptop);
+for(let r=0;r<3;r++)for(let c=0;c<9;c++)box(.07,.012,.045,mat(0x3a3445),-.34+c*.085,.056,-.16+r*.075,shopLaptop);
+const laptopCanvas=document.createElement('canvas');laptopCanvas.width=512;laptopCanvas.height=320;const laptopCtx=laptopCanvas.getContext('2d');
+const laptopTexture=new THREE.CanvasTexture(laptopCanvas);
+const laptopScreenFrame=box(1.02,.68,.065,mat(0x393447,.3,.35),0,.37,-.285,shopLaptop);
+const laptopScreen=new THREE.Mesh(new THREE.PlaneGeometry(.91,.56),new THREE.MeshBasicMaterial({map:laptopTexture}));laptopScreen.position.set(0,.38,-.249);shopLaptop.add(laptopScreen);
+const laptopHinge=cyl(.035,.035,.94,M.gold,0,.075,-.28,shopLaptop,12);laptopHinge.rotation.z=Math.PI/2;
+let laptopLastCash=-1;
+function drawLaptopScreen(){
+ if(laptopLastCash===S.money)return;laptopLastCash=S.money;
+ laptopCtx.fillStyle='#1d2940';laptopCtx.fillRect(0,0,512,320);
+ laptopCtx.fillStyle='#72e2c3';laptopCtx.fillRect(0,0,512,48);
+ laptopCtx.fillStyle='#243248';laptopCtx.font='bold 24px system-ui';laptopCtx.fillText('TOOT SPA // BUSINESS OS',18,32);
+ laptopCtx.fillStyle='#fff';laptopCtx.font='bold 30px system-ui';laptopCtx.fillText('Welcome, Owner',22,105);
+ laptopCtx.fillStyle='#ffda77';laptopCtx.font='bold 38px system-ui';laptopCtx.fillText('$'+Math.floor(S.money).toLocaleString(),22,163);
+ laptopCtx.fillStyle='#c3d8e9';laptopCtx.font='18px system-ui';laptopCtx.fillText('CATCH  •  COLLECT  •  EXPAND',22,225);
+ laptopCtx.fillStyle='#84f5d1';laptopCtx.fillRect(22,254,468,42);laptopCtx.fillStyle='#1d2940';laptopCtx.font='bold 19px system-ui';laptopCtx.fillText('4 DEPARTMENTS  •  50+ UPGRADES',32,282);
+ laptopTexture.needsUpdate=true;
+}
+drawLaptopScreen();
+
+const player={pos:new THREE.Vector3(0,1.68,5.5),yaw:0,pitch:0,speed:6.4};camera.position.copy(player.pos);scene.add(camera);
+// First-person arm/hand. Its backswing and punch are animated in front of the camera.
+const arm=new THREE.Group();camera.add(arm);arm.position.set(.42,-.44,-.82);
+const armSkin=mat(0xd9a066),armSleeve=mat(0x5b3e7e),gloveMat=mat(0x17191f,.52,.12);
+cyl(.16,.2,.6,armSleeve,0,-.03,.12,arm,16).rotation.x=Math.PI/2;
+const fore= cyl(.115,.14,.62,armSkin,0,0,-.34,arm,16);fore.rotation.x=Math.PI/2;
+const glove=new THREE.Group();arm.add(glove);glove.scale.setScalar(.72);
+const fist=ball(.18,.15,.21,gloveMat,0,-.02,-.72,glove);
+for(let i=0;i<4;i++)ball(.045,.055,.09,gloveMat,-.11+i*.07,-.1,-.83,glove);
+let armPunch=0;
+// First-person Bubble Catcher emitter: a compact aqua launcher with a visible charge orb.
+const bubbleLauncher=new THREE.Group();camera.add(bubbleLauncher);bubbleLauncher.position.set(.62,-.54,-1.10);bubbleLauncher.scale.setScalar(.28);
+cyl(.095,.12,.52,M.cageFrame,0,0,0,bubbleLauncher,14).rotation.x=Math.PI/2;
+const launcherOrb=ball(.16,.16,.16,M.neonMint,0,.02,-.3,bubbleLauncher);
+const launcherRing=new THREE.Mesh(new THREE.TorusGeometry(.19,.025,8,20),M.neonBlue);launcherRing.position.set(0,.02,-.3);bubbleLauncher.add(launcherRing);
+
+
+const sph=new THREE.SphereGeometry(1,22,16),softSph=new THREE.SphereGeometry(1,24,18),unitCyl=new THREE.CylinderGeometry(1,1,1,16);
+function createSoftBody(mesh,base,side){
+ const geometry=mesh.geometry,attr=geometry.attributes.position,rest=new Float32Array(attr.array);
+ const count=attr.count,velocity=new Float32Array(rest.length),displacement=new Float32Array(rest.length),force=new Float32Array(rest.length);
+ const normals=new Float32Array(rest.length);
+ for(let i=0;i<rest.length;i+=3){const len=Math.hypot(rest[i],rest[i+1],rest[i+2])||1;normals[i]=rest[i]/len;normals[i+1]=rest[i+1]/len;normals[i+2]=rest[i+2]/len;}
+ const edgeMap=new Set(),edges=[];
+ const index=geometry.index?geometry.index.array:Array.from({length:count},(_,i)=>i);
+ const addEdge=(a,b)=>{
+  if(a===b)return;const lo=Math.min(a,b),hi=Math.max(a,b),key=lo+':'+hi;
+  if(edgeMap.has(key))return;edgeMap.add(key);
+  const ai=lo*3,bi=hi*3,dx=rest[bi]-rest[ai],dy=rest[bi+1]-rest[ai+1],dz=rest[bi+2]-rest[ai+2];
+  edges.push({a:lo,b:hi,length:Math.hypot(dx,dy,dz)});
+ };
+ for(let i=0;i<index.length;i+=3){const a=index[i],b=index[i+1],c=index[i+2];addEdge(a,b);addEdge(b,c);addEdge(c,a);}
+ geometry.computeBoundingSphere();if(geometry.boundingSphere)geometry.boundingSphere.radius*=1.6;
+ return {mesh,base,side,rest,normals,velocity,displacement,force,edges,awake:false,impact:0,accumulator:0};
+}
+function softBodyHit(body,strength=17,style='water'){
+ const r=body.rest,v=body.velocity;
+ // Different contact shapes feed different impulses into the same connected soft-body mesh.
+ const profiles={
+  water:{offset:0,focus:5.8,ring:.58,ringWidth:24,depth:1.22,spread:.48,lift:.2},
+  jelly:{offset:-.08,focus:3.1,ring:.48,ringWidth:13,depth:.78,spread:.24,lift:.08},
+  rubber:{offset:.09,focus:7.2,ring:.66,ringWidth:28,depth:1.42,spread:.58,lift:.12},
+  bubbles:{offset:.2,focus:4.4,ring:.42,ringWidth:19,depth:.96,spread:.35,lift:.44},
+  foam:{offset:-.16,focus:2.7,ring:.72,ringWidth:16,depth:.68,spread:.18,lift:.62}
+ };
+ const q=profiles[style]||profiles.water;
+ for(let i=0;i<r.length;i+=3){
+  const x=r[i]-q.offset,y=r[i+1],z=Math.max(0,r[i+2]);if(z<.015)continue;
+  const radius=Math.hypot(x,y);
+  const center=Math.exp(-(x*x+y*y)*q.focus)*Math.pow(z,1.55);
+  const rim=Math.exp(-((radius-q.ring)**2)*q.ringWidth)*Math.pow(z,1.2);
+  const asym=1+(body.side||1)*x*.18;
+  v[i]+=((x*center*q.spread)+(x/(radius||1)*rim*q.spread*.9))*strength*asym;
+  v[i+1]+=(y*center*q.spread+y/(radius||1)*rim*q.spread*.7)*strength;
+  v[i+2]-=strength*(center*q.depth+z*z*.045);
+  v[i+1]+=strength*center*q.lift*(style==='bubbles'?1:.35);
+ }
+ body.impact=1;body.awake=true;
+}
+function updateSoftBody(body,dt){
+ if(!body.awake)return;
+ const rest=body.rest,d=body.displacement,v=body.velocity,f=body.force,norm=body.normals,edges=body.edges;
+ body.accumulator+=Math.min(dt,.05);
+ const h=1/120;let steps=0,energy=0;
+ while(body.accumulator>=h&&steps<6){
+  body.accumulator-=h;steps++;
+  // First calculate average radial compression. It acts like internal air pressure and
+  // prevents the ball from simply collapsing instead of squishing and returning to volume.
+  let meanRadial=0;for(let i=0;i<rest.length;i+=3)meanRadial+=d[i]*norm[i]+d[i+1]*norm[i+1]+d[i+2]*norm[i+2];
+  meanRadial/=Math.max(1,rest.length/3);
+  const pressure=-meanRadial*10.5,shapeK=23,edgeK=33,damping=5.8;
+  for(let i=0;i<rest.length;i+=3){
+   f[i]=-shapeK*d[i]-damping*v[i]+norm[i]*pressure;
+   f[i+1]=-shapeK*d[i+1]-damping*v[i+1]+norm[i+1]*pressure;
+   f[i+2]=-shapeK*d[i+2]-damping*v[i+2]+norm[i+2]*pressure;
+  }
+  for(const e of edges){
+   const a=e.a*3,b=e.b*3;
+   const dx=(rest[b]+d[b])-(rest[a]+d[a]);
+   const dy=(rest[b+1]+d[b+1])-(rest[a+1]+d[a+1]);
+   const dz=(rest[b+2]+d[b+2])-(rest[a+2]+d[a+2]);
+   const len=Math.hypot(dx,dy,dz)||1e-6,stretch=(len-e.length)*edgeK/len;
+   const fx=dx*stretch,fy=dy*stretch,fz=dz*stretch;
+   f[a]+=fx;f[a+1]+=fy;f[a+2]+=fz;f[b]-=fx;f[b+1]-=fy;f[b+2]-=fz;
+  }
+  for(let i=0;i<rest.length;i+=3){
+   v[i]+=f[i]*h;v[i+1]+=f[i+1]*h;v[i+2]+=f[i+2]*h;
+   d[i]+=v[i]*h;d[i+1]+=v[i+1]*h;d[i+2]+=v[i+2]*h;
+  }
+ }
+ const attr=body.mesh.geometry.attributes.position,arr=attr.array;
+ for(let i=0;i<rest.length;i+=3){
+  arr[i]=rest[i]+d[i];arr[i+1]=rest[i+1]+d[i+1];arr[i+2]=rest[i+2]+d[i+2];
+  energy=Math.max(energy,v[i]*v[i]+v[i+1]*v[i+1]+v[i+2]*v[i+2],d[i]*d[i]+d[i+1]*d[i+1]+d[i+2]*d[i+2]);
+ }
+ body.impact=Math.max(0,body.impact-dt*2.8);
+ attr.needsUpdate=true;body.mesh.geometry.computeVertexNormals();
+ if(energy<0.000025&&body.impact<=0){
+  body.awake=false;body.accumulator=0;
+  for(let i=0;i<rest.length;i++){d[i]=0;v[i]=0;arr[i]=rest[i];}
+  attr.needsUpdate=true;body.mesh.geometry.computeVertexNormals();
+ }
+}
+// Customer spots are permanent numbered floor pads. Existing guests never shift when another guest is hired.
+const guestPadGroup=new THREE.Group();scene.add(guestPadGroup);
+const guestPads=[];
+const slotColumnOrder=[1,2,0,3];
+function guestSlotPosition(index){
+ const row=Math.floor(index/4),col=slotColumnOrder[index%4];
+ const z=row===0?-2:-17-(row-1)*8;
+ return {x:(col-1.5)*3,z};
+}
+function ensureGuestPads(){
+ while(guestPads.length<S.room){
+  const pad=new THREE.Group();guestPadGroup.add(pad);
+  // Low, flush treatment plinth: it reads as part of the room, not a purchase pad.
+  box(2.58,.12,2.95,M.wood,0,-.015,0,pad);
+  box(2.48,.035,2.83,mat(0xf7d7e7),0,.045,0,pad);
+  // Rounded transparent containment pod with a visible sealed service door.
+  const shell=new THREE.Mesh(new THREE.CylinderGeometry(1.22,1.22,3.42,32,1,true),M.cageGlass);
+  shell.position.y=1.78;pad.add(shell);
+  for(const y of [.12,3.48]){
+   const rim=new THREE.Mesh(new THREE.TorusGeometry(1.22,.075,10,40),M.cageFrame);
+   rim.rotation.x=Math.PI/2;rim.position.y=y;pad.add(rim);
+  }
+  // Clear sliding door on the face side (-Z), framed and latched shut.
+  box(1.32,2.82,.075,M.cageGlass,0,1.82,-1.17,pad);
+  box(.09,3.02,.12,M.cageFrame,-.72,1.82,-1.19,pad);
+  box(.09,3.02,.12,M.cageFrame,.72,1.82,-1.19,pad);
+  box(1.5,.12,.14,M.cageFrame,0,3.34,-1.19,pad);
+  box(1.5,.12,.14,M.cageFrame,0,.30,-1.19,pad);
+  box(.12,.52,.12,M.gold,.58,1.55,-1.29,pad);
+  ball(.105,.105,.08,M.cageLight,.58,2.08,-1.36,pad);
+  // The new capture capsule is a sealed bubble chamber. The visitor has no hose or device on them.
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(1.22,28,20,0,Math.PI*2,0,Math.PI/2),M.cageGlass);
+  dome.position.set(0,3.42,0);pad.add(dome);
+  const crown=cyl(.36,.48,.22,M.cageFrame,0,4.57,0,pad,24);
+  cyl(.27,.27,.08,M.neonMint,0,4.72,0,pad,24);
+  const intakeFan=new THREE.Group();intakeFan.position.set(0,4.44,0);pad.add(intakeFan);
+  cyl(.23,.23,.06,M.gold,0,0,0,intakeFan,18);
+  for(let blade=0;blade<4;blade++){const fin=box(.07,.018,.37,M.neonMint,0,.045,-.15,intakeFan);fin.rotation.y=blade*Math.PI/2;}
+  const bubbleBand=new THREE.Mesh(new THREE.TorusGeometry(1.27,.035,8,42),M.neonBlue);bubbleBand.rotation.x=Math.PI/2;bubbleBand.position.y=2.75;pad.add(bubbleBand);
+  const intakeStem=cyl(.12,.17,.55,M.pipe,0,4.9,0,pad,16);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.86,.045,8,36),M.gold);
+  ring.rotation.x=Math.PI/2;ring.position.y=.09;pad.add(ring);
+  // Floor vents show that the entire chamber is being gently vacuumed, not the person.
+  for(let v=0;v<5;v++){const vent=box(.13,.025,.58,M.cageFrame,-.48+v*.24,.12,0,pad);vent.rotation.y=Math.PI/2;}
+  guestPads.push(pad);
+ }
+ guestPads.forEach((pad,i)=>{const q=guestSlotPosition(i);pad.position.set(q.x,0,q.z);});
+}
+function makeGuest(i,isShopper=false){
+ const g={
+  skin:skins[i%skins.length],
+  hair:hairs[Math.floor(R()*hairs.length)],
+  shirt:[0x79b9d8,0xf4a6c7,0x93c99e,0xf2c66d,0xa99add][i%5],
+  cd:0,jump:0,jv:0,react:0,mood:0,flinch:0,armRaise:0,
+  group:new THREE.Group(),parts:[],buttCheeks:[],eyes:[],brows:[],arms:[],isShopper
+ };
+ const G=g.group;G.userData.g=g;scene.add(G);
+ const add=(geo,color,s,p)=>{const o=new THREE.Mesh(geo,mat(color));o.scale.set(...s);o.position.set(...p);o.castShadow=true;G.add(o);g.parts.push(o);return o;};
+ // Shaped hips, articulated legs and shoes give the guests a fuller character model.
+ add(sph,g.skin,[.65,.42,.48],[0,.97,.035]); // rounded hip base under the large soft cheeks
+ g.legs=[];
+ [-1,1].forEach(side=>{
+  const leg=new THREE.Group();leg.position.set(side*.22,.66,0);G.add(leg);
+  const thigh=new THREE.Mesh(unitCyl,mat(g.skin));thigh.scale.set(.145,.48,.15);thigh.position.y=-.18;thigh.castShadow=true;leg.add(thigh);
+  const shoe=new THREE.Mesh(sph,mat(0x493c52));shoe.scale.set(.19,.12,.31);shoe.position.set(0,-.43,-.045);shoe.castShadow=true;leg.add(shoe);
+  g.legs.push({pivot:leg,side});
+ });
+ // Tailored shirt, seam accents and collar make the upper body read less like stacked spheres.
+ add(sph,g.shirt,[.48,.55,.36],[0,1.68,-.015]);
+ add(unitCyl,g.shirt,[.12,.17,.12],[-.37,1.78,0]);
+ add(unitCyl,g.shirt,[.12,.17,.12],[.37,1.78,0]);
+ // Pivoting arms lift briefly in a small startled flinch instead of making the whole guest jump.
+ [-1,1].forEach(side=>{
+  const pivot=new THREE.Group();pivot.position.set(side*.39,1.78,-.015);G.add(pivot);
+  const upper=new THREE.Mesh(unitCyl,mat(g.skin));upper.scale.set(.105,.38,.105);upper.position.set(0,-.18,0);upper.castShadow=true;pivot.add(upper);
+  const hand=new THREE.Mesh(sph,mat(g.skin));hand.scale.set(.12,.12,.12);hand.position.set(0,-.39,-.025);hand.castShadow=true;pivot.add(hand);
+  g.arms.push({pivot,side});
+ });
+ add(unitCyl,g.skin,[.4,.16,.28],[0,1.98,0]);
+ const collar=new THREE.Mesh(new THREE.TorusGeometry(.17,.035,8,22),mat(0xf7e6f0));collar.rotation.x=Math.PI/2;collar.position.set(0,1.91,-.015);G.add(collar);
+ add(sph,0xffe5aa,[.13,.15,.035],[.22,1.71,-.355]); // small shirt badge
+ // Head faces the same direction (-Z) regardless of the player's camera angle.
+ const head=new THREE.Group();head.position.set(0,2.48,0);G.add(head);g.head=head;
+ const h=(color,s,p)=>{const o=new THREE.Mesh(sph,mat(color));o.scale.set(...s);o.position.set(...p);o.castShadow=true;head.add(o);return o;};
+ h(g.skin,[.4,.42,.38],[0,0,0]);
+ h(g.hair,[.43,.26,.42],[0,.17,.025]);
+ h(g.hair,[.42,.32,.22],[0,.015,.205]);
+ // Side locks, ears and face details.
+ h(g.hair,[.13,.24,.22],[-.34,-.04,.04]);
+ h(g.hair,[.13,.24,.22],[.34,-.04,.04]);
+ [-1,1].forEach(side=>h(g.skin,[.075,.105,.07],[side*.39,-.035,-.015]));
+ g.eyes=[-1,1].map(side=>{
+  const eye=h(0xffffff,[.09,.105,.045],[side*.145,.045,-.335]);
+  const pupil=h(0x38243c,[.035,.05,.025],[side*.145,.04,-.378]);
+  return {eye,pupil};
+ });
+ g.brows=[-1,1].map(side=>h(g.hair,[.115,.026,.035],[side*.145,.17,-.345]));
+ h(g.skin,[.055,.075,.07],[0,-.035,-.37]); // nose
+ g.mouth=h(0x71384c,[.085,.027,.025],[0,-.17,-.355]);
+ // Face cheeks and rear cheeks always use the customer's skin color.
+ [-1,1].forEach(side=>h(g.skin,[.075,.055,.025],[side*.255,-.075,-.305]));
+ [-1,1].forEach(side=>{
+  const mesh=add(softSph,g.skin,[.405,.37,.285],[side*.225,1.015,.365]);
+  mesh.geometry=softSph.clone();
+  g.buttCheeks.push(createSoftBody(mesh,new THREE.Vector3(side*.225,1.015,.365),side));
+ });
+  // No collection hose is attached to the character. The chamber roof handles extraction.
+G.scale.setScalar(1);
+ return g;
+}
+function guestLayout(){
+ S.guests.forEach((g,i)=>{
+  if(g.slot===undefined)g.slot=i;
+  const q=guestSlotPosition(g.slot);
+  g.x=q.x;g.z=q.z;
+  g.group.position.set(g.x,.08,g.z);
+  // Captured guests return to the original bay orientation: faces toward the front door (-Z).
+  g.group.rotation.set(0,0,0);
+ });
+ ensureGuestPads();
+ rebuildPipes();
+}
+function addGuest(){
+ if(S.guests.length>=S.room)return;
+ const g=makeGuest(S.guests.length);g.slot=S.guests.length;
+ S.guests.push(g);guestLayout();
+ $('guestCount').textContent=`${S.guests.length} / ${S.room}`;
+ return g;
+}
+
+function expandRoomVisual(){
+ S.roomLevel++;
+ const segmentDepth=8;
+ const nearEdge=-13-(S.roomLevel-1)*segmentDepth;
+ const farEdge=nearEdge-segmentDepth;
+ const center=(nearEdge+farEdge)/2;
+ // Remove the previous rear wall so the new wing is physically connected to the spa.
+ if(rearWall)rearWall.visible=false;
+ if(rearTrim)rearTrim.visible=false;
+ rearWindows.forEach(o=>o.visible=false);
+ box(26,.3,segmentDepth,M.floor,0,-.18,center);
+ box(.35,6,segmentDepth,M.wall,-13,2.8,center);
+ box(.35,6,segmentDepth,M.wall,13,2.8,center);
+ box(.35,.35,segmentDepth,M.trim,-12.78,.1,center);
+ box(.35,.35,segmentDepth,M.trim,12.78,.1,center);
+ rearWall=box(26,6,.35,M.wall,0,2.8,farEdge);
+ rearTrim=box(26,.35,.35,M.trim,0,.1,farEdge+.22);
+ addCityWindows(farEdge,rearWindows);
+ for(let x=-11;x<=11;x+=2)box(.025,.012,segmentDepth-.3,mat(0xfbd5e5),x,.002,center);
+ for(let z=Math.ceil((farEdge+.5)/2)*2;z<nearEdge;z+=2)box(24,.012,.025,mat(0xfbd5e5),0,.002,z);
+ for(const x of [-11.9,11.9]){
+  box(.22,4.8,.22,M.trim,x,2.35,center);
+  ball(.23,.23,.23,M.gold,x,4.85,center);
+ }
+ addPalm(-11.2,center,.85);addPalm(11.2,center,.85);
+}
+
+// Butt-tube network: each station branches into a shared transparent collection pipe.
+const pipeMeshes=[],gasBeads=[];let mainPipe=null;
+const gasBeadMaterial=new THREE.MeshBasicMaterial({color:0x63f3bd,transparent:true,opacity:.92});
+function pipeCurve(points,r=.105,material=M.pipe){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,32,r,10,false),material);mesh.castShadow=true;scene.add(mesh);pipeMeshes.push(mesh);return mesh;}
+function rebuildPipes(){
+ pipeMeshes.forEach(o=>{scene.remove(o);o.geometry.dispose();});
+ pipeMeshes.length=0;gasBeads.forEach(o=>scene.remove(o));gasBeads.length=0;
+ const rad=.085+S.pipeLevel*.025;
+ // Shared collection manifold runs along the outside wall, never across the front of a booth.
+ pipeCurve([[11.7,1.08,5],[11.7,1.08,0],[11.7,1.08,-7.2]],rad);
+ pipeCurve([[11.7,1.08,-7.2],[10.2,1.08,-7.2],[8.5,1.48,-7.2]],rad);
+ S.guests.forEach(g=>{
+  const rear=g.z+1.48;
+  pipeCurve([
+   [g.x,4.92,g.z],
+   [g.x,4.42,g.z],
+   [g.x,3.85,rear],
+   [g.x+1.2,2.9,rear],
+   [11.7,2.25,rear],
+   [11.7,1.08,-7.2]
+  ],rad*.82);
+ });
+ for(let i=0;i<20;i++){
+  const bead=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),gasBeadMaterial);
+  bead.position.set(11.7,1.08,4.6-i*.59);scene.add(bead);gasBeads.push(bead);
+ }
+}
+
+// Main gas separator / jar processor station.
+const processor=new THREE.Group();processor.position.set(8.5,0,-7.2);scene.add(processor);
+box(2.2,.45,1.7,mat(0x765083),0,.25,0,processor);box(1.4,.12,1.1,M.gold,0,.53,0,processor);
+cyl(.55,.55,1.55,M.glass,-.35,1.35,0,processor,24);cyl(.58,.58,.12,M.gold,-.35,.58,0,processor,24);cyl(.58,.58,.12,M.gold,-.35,2.12,0,processor,24);
+cyl(.24,.24,.1,M.pipeGlow,-.35,1.55,0,processor,18);
+box(.68,.72,.16,mat(0x392a4a),.65,1.04,-.02,processor);box(.46,.18,.04,mat(0x7af2c9),.65,1.22,.08,processor);
+for(let i=0;i<3;i++){const jar=cyl(.16,.16,.42,M.glass,-.58+i*.55,.98,.65,processor,16);cyl(.17,.17,.055,M.gold,-.58+i*.55,1.22,.65,processor,16);}
+const procWheel=new THREE.Group();procWheel.position.set(.65,.55,.25);processor.add(procWheel);for(let i=0;i<8;i++){const tooth=box(.08,.34,.1,M.gold,0,.43,0,procWheel);tooth.rotation.z=i*Math.PI/4;}
+cyl(.12,.12,.12,M.trim,0,0,0,procWheel);
+
+const gasTankFill=cyl(.43,.43,1.45,M.pipeGlow,-.35,.58,0,processor,24);
+gasTankFill.scale.y=0;
+const jarDisplayGroup=new THREE.Group();jarDisplayGroup.position.set(8.5,0,-4.55);scene.add(jarDisplayGroup);
+box(2.85,.3,1.72,mat(0x765083),0,.34,0,jarDisplayGroup);
+box(2.92,.08,1.8,M.gold,0,.52,0,jarDisplayGroup);
+const jarPods=[];
+for(let row=0;row<3;row++)for(let col=0;col<4;col++){
+ const x=-.84+col*.56,z=-.48+row*.46;
+ const shell=cyl(.17,.17,.5,M.glass,x,.80,z,jarDisplayGroup,18);
+ const fill=cyl(.12,.12,.32,M.pipeGlow,x,.54,z,jarDisplayGroup,16);
+ fill.scale.y=0;
+ const cap=cyl(.18,.18,.065,M.gold,x,1.08,z,jarDisplayGroup,16);
+ const base=cyl(.19,.19,.045,M.trim,x,.56,z,jarDisplayGroup,16);
+ jarPods.push({shell,fill,cap,base,current:0,target:0});
+}
+// A real disposal can sits beside the finished-jar shelf for contaminated loads.
+const wasteBin=new THREE.Group();wasteBin.position.set(6.65,0,-4.55);scene.add(wasteBin);
+cyl(.34,.42,.72,mat(0x5d5369),0,.36,0,wasteBin,18);cyl(.43,.43,.09,M.gold,0,.75,0,wasteBin,18);
+cyl(.33,.33,.045,mat(0x292634),0,.80,0,wasteBin,18);
+box(.35,.19,.025,M.gold,0,.48,.36,wasteBin);
+
+ // Robot multi-slapper: each locked guest bay gets its own aligned overhead arm.
+const robotRig=new THREE.Group();scene.add(robotRig);let robotArms=[];
+function updateRobotVisual(){
+ robotRig.clear();robotArms=[];if(!S.robot)return;
+ for(let i=0;i<S.room;i++){
+  const q=guestSlotPosition(i),station=new THREE.Group();
+  station.position.set(q.x,3.48,q.z+.12);robotRig.add(station);
+  box(.48,.16,.48,M.cageFrame,0,.05,0,station);
+  cyl(.105,.13,.24,M.gold,0,-.12,0,station,14);
+  const pivot=new THREE.Group();pivot.position.set(0,-.24,.12);station.add(pivot);
+  cyl(.095,.13,1.42,mat(0x8e7aa8),0,-.70,0,pivot,14);
+  ball(.19,.17,.19,M.gold,0,-1.43,0,pivot);
+  // Oversized white cartoon hand mounted at the end of every robotic arm.
+  const roboHand=new THREE.Group();roboHand.position.set(0,-1.62,-.04);pivot.add(roboHand);
+  const porcelain=mat(0xfafcff,.18,.02),handShade=mat(0xdce5f2,.24,.02);
+  ball(.30,.145,.29,porcelain,0,0,0,roboHand); // broad palm
+  // Four chunky fingers and a splayed thumb make the hand silhouette unmistakable.
+  for(let f=0;f<4;f++){const x=-.205+f*.137;const len=.24+(f===1?.055:0);cyl(.052,.046,len,porcelain,x,-.145,-.015,roboHand,12);ball(.052,.052,.055,handShade,x,-.145-len/2,-.015,roboHand);}
+  const thumb=cyl(.058,.052,.22,porcelain,-.31,-.105,.015,roboHand,12);thumb.rotation.z=-.72;ball(.055,.055,.055,handShade,-.385,-.19,.015,roboHand);
+  robotArms.push({pivot,slot:i,hit:0,hand:roboHand});
+ }
+ // Connect every station into a single visible robot power rail.
+ const maxRow=Math.ceil(S.room/4);
+ for(let row=0;row<maxRow;row++){
+  const z=guestSlotPosition(row*4).z;
+  box(10.5,.16,.22,M.cageFrame,0,3.7,z+.12,robotRig);
+  box(10.6,.07,.25,M.gold,0,3.81,z+.12,robotRig);
+ }
+}
+
+const jarCleanMaterial=mat(0x8ffff0,.25,.08),jarDirtyMaterial=mat(0x8b4b25,.3,.02);
+function updateStockVisuals(dt=.016){
+ const fraction=Math.max(0,Math.min(1,S.gas/Math.max(1,S.cap)));
+ const visible=Math.ceil(fraction*gasBeads.length);
+ gasBeads.forEach((b,i)=>{b.visible=i<visible;});
+ gasTankFill.scale.y=fraction;
+ gasTankFill.position.y=.58+.725*fraction;
+ jarPods.forEach((p,i)=>{
+  p.target=i<S.jars?1:0;
+  p.fill.material=i<S.dirtyJars?jarDirtyMaterial:jarCleanMaterial;
+  p.current+=(p.target-p.current)*Math.min(1,dt*4);
+  p.fill.scale.y=Math.max(.001,p.current);
+  p.fill.position.y=.54+.16*p.current;
+ });
+}
+
+const particles=[];
+function contaminateJar(){
+ if(S.jars>S.dirtyJars){
+  S.dirtyJars++;
+  toast('Uh-oh! Brown gas contaminated a jar. Remove it and reload!');
+ }else{
+  S.pendingContamination=true;
+  toast('Brown gas reached the processor. The next jar will be contaminated!');
+ }
+ updateStockVisuals(.5);refresh();
+}
+function fartCloudBurst(g,isPoop=false,style=null){
+ const color=isPoop?0x98613a:(style?.fartColor??0x80f6d2);
+ const count=style?.cloudCount??6;
+ for(let i=0;i<count;i++){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),new THREE.MeshBasicMaterial({color,transparent:true,opacity:isPoop?.62:.42,depthWrite:false}));
+  const a=i*Math.PI*2/count,rad=.12+(i%3)*.045;
+  m.position.set(g.x+Math.cos(a)*rad,1.05+(i%2)*.12,g.z+.86+Math.sin(a)*rad);
+  m.scale.set(.065,.055,.065);scene.add(m);
+  particles.push({mesh:m,kind:'cloud',age:0,duration:(style?.cloudLife??.72),seed:i*.91,origin:m.position.clone()});
+ }
+}
+function fartIntoTube(g,isPoop=false){
+ const rear=g.z+1.48;
+ const points=[new THREE.Vector3(g.x,4.65,g.z),new THREE.Vector3(g.x,4.25,g.z+.55),new THREE.Vector3(g.x,3.8,rear),new THREE.Vector3(g.x+1.2,2.9,rear),new THREE.Vector3(11.7,2.1,rear),new THREE.Vector3(11.7,1.08,-7.2),new THREE.Vector3(10.2,1.08,-7.2),new THREE.Vector3(8.5,1.48,-7.2)];
+ const curve=new THREE.CatmullRomCurve3(points);
+ // Four individually lit gas bubbles follow the curve in sequence instead of one lone ball.
+ for(let i=0;i<4;i++){
+  const material=new THREE.MeshBasicMaterial({color:isPoop?0x87502b:(i%2?0x63dfc1:0xa4ffe6),transparent:true,opacity:.9,depthWrite:false});
+  const puff=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),material);
+  puff.scale.setScalar(isPoop?.14:.105);scene.add(puff);
+  particles.push({mesh:puff,kind:'tube',curve,t:-i*.105,duration:1.62,onArrive:isPoop&&i===3?contaminateJar:null,seed:i*.8});
+ }
+}
+function processGasIntoJars(n){
+ if(n<1)return;
+ S.gas-=n*10;S.jars+=n;
+ if(S.pendingContamination){S.dirtyJars++;S.pendingContamination=false;}
+}
+
+const captureTargets=[];
+let captureSpawnTime=0;
+let doorOpenAmount=0;
+function createCaptureTarget(i){
+ const g=makeGuest(30+i,true);
+ const starts=[[0,3.15],[-4.1,2.65],[4.1,2.55],[-6.2,5.2],[6.2,5.0]];
+ const p=starts[i%starts.length];g.group.position.set(p[0],0,p[1]);g.group.rotation.y=Math.PI;
+ captureTargets.push({g,state:'roam',target:new THREE.Vector3(p[0]+(R()-.5)*2,0,p[1]+(R()-.5)*2),speed:1.05+R()*.35,phase:R()*6.28,age:0,bubble:null,slot:-1});
+}
+function closestCaptureTarget(){
+ const forward=new THREE.Vector3();camera.getWorldDirection(forward);let best=null,bestDot=-1;
+ for(const t of captureTargets){if(t.state!=='roam')continue;const g=t.g;const to=new THREE.Vector3(g.group.position.x-player.pos.x,1.25-player.pos.y,g.group.position.z-player.pos.z);const dist=to.length();const dot=to.normalize().dot(forward);
+  if(dist<S.captureRange&&dot>.42&&dot>bestDot){best=t;bestDot=dot;}
+ }
+ return best;
+}
+function beginBubbleCapture(t){
+ if(!t||t.state!=='roam')return false;
+ if(S.guests.length>=S.room){toast('Every capture chamber is full. Build more chambers!');return false;}
+ let slot=0;while(S.guests.some(g=>g.slot===slot))slot++;
+ if(slot>=S.room)return false;
+ const q=guestSlotPosition(slot);t.state='capturing';t.slot=slot;t.age=0;t.g.slot=slot;t.g.x=q.x;t.g.z=q.z;
+ const bubbleMat=new THREE.MeshStandardMaterial({color:0x84f5ff,emissive:0x37cde6,emissiveIntensity:.7,transparent:true,opacity:.34,roughness:.12,metalness:.06,depthWrite:false});
+ const bubble=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),bubbleMat);bubble.scale.set(.9,1.5,.9);bubble.position.copy(t.g.group.position);bubble.position.y+=1.45;scene.add(bubble);t.bubble=bubble;
+ t.target.set(q.x,.08,q.z);t.g.group.scale.setScalar(.82);
+ showFx(new THREE.Vector3(t.g.group.position.x,2.4,t.g.group.position.z),'BUBBLE SNARE!','#a8faff');
+ return true;
+}
+function captureClosestTarget(){
+ const t=closestCaptureTarget();
+ if(!t){toast('Aim at a roaming visitor and move closer to bubble-catch them.');return false;}
+ const ok=beginBubbleCapture(t);if(ok){$('capture').hidden=true;}return ok;
+}
+function updateCaptureTargets(dt,now){
+ captureSpawnTime+=dt;
+ const roaming=captureTargets.filter(t=>t.state==='roam').length;
+ if(captureSpawnTime>8.5&&roaming<3&&S.guests.length+captureTargets.length<S.room){captureSpawnTime=0;createCaptureTarget(20+S.caught+captureTargets.length);}
+ if(S.autoCapture){S.autoCaptureTime+=dt;if(S.autoCaptureTime>Math.max(5,18/S.captureSpeed)&&S.guests.length<S.room){const t=captureTargets.find(v=>v.state==='roam');if(t){beginBubbleCapture(t);S.autoCaptureTime=0;}}}
+ for(let i=captureTargets.length-1;i>=0;i--){
+  const t=captureTargets[i],g=t.g;
+  if(t.state==='roam'){
+   const p=g.group.position;const dx=t.target.x-p.x,dz=t.target.z-p.z,dist=Math.hypot(dx,dz);
+   if(dist<.45||t.age>2.8){t.target.set(-7+R()*14,0,1.2+R()*8);t.age=0;}else{p.x+=dx/(dist||1)*Math.min(dist,t.speed*dt);p.z+=dz/(dist||1)*Math.min(dist,t.speed*dt);g.group.rotation.y=Math.atan2(-dx,-dz);}
+   g.group.position.y=.02+Math.abs(Math.sin(now*.006+t.phase))*.035;
+   g.arms.forEach(a=>{a.pivot.rotation.z=a.side*(.12+Math.sin(now*.006+t.phase)*.1);});
+   g.legs.forEach(l=>{l.pivot.rotation.x=Math.sin(now*.009+t.phase+(l.side>0?Math.PI:0))*.18;});
+   t.age+=dt;
+  }else if(t.state==='capturing'){
+   t.age+=dt;g.group.position.lerp(t.target,Math.min(1,dt*(1.25+S.captureSpeed*.35)));
+   g.group.scale.setScalar(.82+.18*Math.min(1,t.age/1.7));
+   if(t.bubble){t.bubble.position.copy(g.group.position);t.bubble.position.y+=1.45;const pulse=1+.05*Math.sin(now*.009);t.bubble.scale.set(.95*pulse,1.58*pulse,.95*pulse);t.bubble.material.opacity=.28+.08*Math.sin(now*.008);}
+   if(g.group.position.distanceTo(t.target)<.48||t.age>2.4){
+    if(t.bubble){scene.remove(t.bubble);t.bubble.geometry.dispose();t.bubble.material.dispose();}
+    g.group.scale.setScalar(1);g.group.position.set(t.target.x,.08,t.target.z);
+    // Lock the visitor to the original treatment-bay facing direction after the bubble trip.
+    g.group.rotation.set(0,0,0);g.slot=t.slot;S.guests.push(g);S.caught++;S.money+=35;
+    guestLayout();updateRobotVisual();updateStockVisuals(.25);refresh();markTutorialEvent('capture');
+    showFx(new THREE.Vector3(g.x,3.25,g.z),'CAPTURED +$35','#8cffed');toast('Visitor secured in a Bubble Capture Chamber!');captureTargets.splice(i,1);
+   }
+  }
+ }
+}
+
+const shoppers=[];
+function createShopper(i){
+ const g=makeGuest(i+2,true);
+ const side=i%2===0?-1:1;
+ const home=new THREE.Vector3(side*(.72+(i%3)*.48),0,16.1+(Math.floor(i/2)*.72));
+ g.group.scale.setScalar(1);g.group.position.copy(home);g.group.rotation.y=0;
+ shoppers.push({g,home,target:home.clone(),state:'outside',speed:2.15,phase:R()*6});
+}
+function updateShoppers(dt,now){
+ S.customerTime+=dt;
+ if(S.customerTime>=Math.max(3.0,6.4/(1+S.customerBoost*.3))){
+  S.customerTime=0;
+  const shopper=shoppers.find(s=>s.state==='outside');
+  if(shopper){shopper.state='approach';shopper.target.set(shopper.home.x,0,13.35);}
+ }
+ let wantsDoorOpen=false;
+ shoppers.forEach(s=>{
+  const g=s.g,delta=s.target.clone().sub(g.group.position);delta.y=0;
+  const dist=delta.length();
+  if(['approach','enter','exitHall','exitDoor','exitOutside'].includes(s.state))wantsDoorOpen=true;
+  if(dist<.3){
+   if(s.state==='approach'){
+    s.state='enter';s.target.set(s.home.x*.28,0,8.7);
+   }else if(s.state==='enter'){
+    s.state='toStore';s.target.set(8.5,0,-3.25);
+   }else if(s.state==='toStore'){
+    if(S.jars>S.dirtyJars){
+     S.jars--;S.money+=S.jarPrice;S.orders++;markTutorialEvent('sale');
+     showFx(new THREE.Vector3(8.5,1.6,-4.4),'SOLD A JAR! +'+money(S.jarPrice),'#8cffd4');
+     updateStockVisuals(.25);
+    }else showFx(new THREE.Vector3(8.5,1.4,-4.4),'OUT OF STOCK','#ffe27c');
+    s.state='exitHall';s.target.set(s.home.x*.25,0,8.7);
+   }else if(s.state==='exitHall'){
+    s.state='exitDoor';s.target.set(s.home.x,0,13.35);
+   }else if(s.state==='exitDoor'){
+    s.state='exitOutside';s.target.copy(s.home);
+   }else if(s.state==='exitOutside'){
+    s.state='outside';s.target.copy(s.home);g.group.rotation.y=Math.PI;
+   }
+  }else if(s.state!=='outside'){
+   delta.normalize();g.group.position.addScaledVector(delta,Math.min(dist,s.speed*dt));
+   g.group.rotation.y=Math.atan2(-delta.x,-delta.z);
+  }
+  // Gentle walk cycle for customers; no tubing or collection gear is attached to them.
+  const walking=s.state!=='outside';
+  g.arms.forEach(a=>{const swing=walking?Math.sin(now*.009+s.phase)*.12:0;const target=a.side*(.12+swing);a.pivot.rotation.z+=(target-a.pivot.rotation.z)*Math.min(1,dt*7);});
+  if(walking){g.group.position.y=.02+Math.abs(Math.sin(now*.012+s.phase))*.045;g.legs.forEach(l=>{l.pivot.rotation.x=Math.sin(now*.012+s.phase+(l.side>0?Math.PI:0))*.34;});}
+  else{g.group.position.y=0;g.legs.forEach(l=>l.pivot.rotation.x*=.75);}
+ });
+ const doorTarget=wantsDoorOpen?1:0;
+ doorOpenAmount+=(doorTarget-doorOpenAmount)*Math.min(1,dt*5.5);
+ doorLeft.position.x=-.78-doorOpenAmount*.92;
+ doorRight.position.x=.78+doorOpenAmount*.92;
+}
+
+function showFx(pos,text,color='#fff'){const v=pos.clone().project(camera);const el=document.createElement('div');el.style.cssText=`position:absolute;left:${(v.x*.5+.5)*innerWidth}px;top:${(-v.y*.5+.5)*innerHeight}px;transform:translate(-50%,-50%);font:25px Chewy,cursive;color:${color};text-shadow:2px 2px 0 #351e3a;pointer-events:none;white-space:nowrap;z-index:20;`;el.textContent=text;$('hud').appendChild(el);el.animate([{opacity:1,transform:'translate(-50%,-50%) scale(1)'},{opacity:0,transform:'translate(-50%,-115%) scale(1.25)'}],{duration:900});setTimeout(()=>el.remove(),950);}
+function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity=0,1700);}
+const guideSteps=[
+ {eyebrow:'01 / OPENING DAY',title:'Welcome to Toot Spa!',text:'You own a brand-new gas spa. Your job is to catch roaming visitors in friendly bubble capsules, extract gas from the whole chamber, turn it into jars, and grow a ridiculous citywide business. This is a proper tycoon: every purchase should change what the spa can do.',goal:'Your loop: catch visitors → collect gas → process jars → sell to shoppers → reinvest.'},
+ {eyebrow:'02 / MOVEMENT',title:'Learn the controls',text:'On desktop, use W A S D or the arrow keys to walk. Click the Mouse Look button to turn with the mouse; press Escape to release it. On touch screens, drag the left joystick to move and swipe the scene to look. Walk right up to machines to use them.',goal:'Move around the spa and look at the people wandering near reception.'},
+ {eyebrow:'03 / THE NEW CAPTURE SYSTEM',title:'Bubble-catch a visitor',text:'Visitors now roam freely instead of arriving already plugged into equipment. Aim the crosshair at a visitor and move within range. The CAPTURE button appears; tap it or press Q. A bubble snare floats them into an empty chamber. You earn a small capture bonus, and the chamber becomes another production station.',event:'capture',goal:'Catch at least one roaming visitor. You can still continue after catching them.'},
+ {eyebrow:'04 / BUBBLE CHAMBERS',title:'The chamber does the work',text:'Each visitor stands freely inside a sealed Bubble Capture Chamber. There are no tubes or gadgets attached to their body. A clear dome, floor vents and a roof intake draw the air from the entire chamber into the overhead manifold. Build extra wings when you run out of chamber space.',goal:'Look at the dome, roof intake and transparent pipes. More captured visitors means more output.'},
+ {eyebrow:'05 / BOOST THE FLOW',title:'Use the slap glove',text:'The black glove is your manual boost tool. Aim at a captured visitor and tap SLAP or press Space. Each boost adds a chunk of gas, triggers one of several silly impact effects and sends visible gas bubbles through the pipe network. It is a quick way to fill the tank before passive extraction catches up.',event:'slap',goal:'Try one manual boost on a captured visitor.'},
+ {eyebrow:'06 / PASSIVE EXTRACTION',title:'Your chambers keep producing',text:'Occupied chambers slowly extract gas on their own. That means the spa keeps producing while you walk around, shop, or serve customers. Vent pumps, cooling towers, pressure research and the Orbital Air Extractor increase this rate. Watch the gas counter at the top of the screen.',goal:'The green tank level rises as your chamber network works.'},
+ {eyebrow:'07 / MAKE A PRODUCT',title:'Turn gas into jars',text:'Walk to the processor near the back-right side of the spa and press E when USE PROCESSOR appears. Ten gas makes one jar. Later, buy the Automatic Jar Filler and Processor Turbo to fill jars without standing at the machine. The shelf shows clean and contaminated stock.',event:'process',goal:'Fill at least one jar manually at the processor.'},
+ {eyebrow:'08 / GET PAID',title:'Shoppers buy jars themselves',text:'Customers enter through the front sliding doors, walk to the product shelf, buy a clean jar and leave through the door. There is no sell-all button. If the shelf is empty, they leave without a purchase. Improve jar prices, traffic and packaging to make every visit more valuable.',event:'sale',goal:'Let a shopper reach the shelf and complete a purchase. Keep clean jars in stock.'},
+ {eyebrow:'09 / YOUR BUSINESS LAPTOP',title:'Open the business OS',text:'Walk to the reception desk and press E to open the laptop. It closes automatically when you walk away. Machines are repeatable upgrades. Build adds permanent structures. Research gives one-time science bonuses. Contracts are paid deals that return money and improve traffic or income.',event:'buy',goal:'Purchase any one machine, research discovery, building or contract.'},
+ {eyebrow:'10 / BUILD SOMETHING BIG',title:'Expand the spa',text:'The Build tab contains extra chamber wings, a second collection line, a refinery, a VIP lounge, cooling towers, a Bubble Bar, an automatic capture gate, cleanroom filtration, a warehouse, solar roof, garden, gift shop, monorail, orbital extractor and more. Most items have no prerequisite lock; save up and choose your next business strategy.',event:'build',goal:'Buy one item from the Build tab.'},
+ {eyebrow:'11 / KEEP THE PRODUCT CLEAN',title:'Handle contaminated jars',text:'There is a small chance a batch gets contaminated. Dirty jars are marked in the stock counter and appear brown on the shelf. Walk to the waste bin beside the shelf and press E to remove one. It is a physical job: there is no automatic clean-all button. Cleanroom and filtration research reduce the risk.',goal:'The waste bin is beside the jar shelf. You only need to use it when a dirty jar appears.'},
+ {eyebrow:'12 / AUTOMATION',title:'Let the machines work',text:'The Robot Multi-Slapper automatically boosts several occupied chambers. The Automatic Jar Filler processes gas. The Auto Bubble Gate catches visitors when a chamber is free. These systems stack together, so you can build a spa that practically runs itself while you keep expanding.',goal:'Look for Robot Multi-Slapper, Automatic Jar Filler and Auto Bubble Gate in the laptop.'},
+ {eyebrow:'13 / RESEARCH & CONTRACTS',title:'Become the city favourite',text:'Research is not just decoration: it improves output, capture speed, contamination control, jar value, demand and automation. Contracts add cash and special visitor waves. Combine permanent buildings, repeatable upgrades, research and deals instead of saving for only one expensive item.',goal:'Try a different department whenever you visit the laptop. There are dozens of purchases.'},
+ {eyebrow:'14 / YOUR NEXT MILESTONE',title:'Build your spa empire',text:'Capture enough visitors to fill your chambers, increase passive extraction, expand capacity, keep the processor moving, and make shoppers arrive faster. Higher gas output is only useful when you can store it, process it and sell it. Balance all three parts of the business. Good luck, owner!',goal:'The tutorial is complete. Use the ? button in the top bar to review this guide again.'}
+];
+let guideIndex=0;const guideEvents=new Set();
+function renderGuide(){
+ const step=guideSteps[guideIndex];if(!step)return;
+ $('tutorialEyebrow').textContent=step.eyebrow;$('tutorialTitle').textContent=step.title;$('tutorialText').textContent=step.text;
+ const done=!step.event||guideEvents.has(step.event);
+ $('tutorialGoal').textContent=step.event?(done?'✓ Objective complete. '+step.goal:'OBJECTIVE: '+step.goal):step.goal;
+ $('tutorialStepCount').textContent=(guideIndex+1)+' / '+guideSteps.length;$('tutorialBar').style.width=((guideIndex+1)/guideSteps.length*100)+'%';
+ $('tutorialNext').disabled=!done;$('tutorialNext').textContent=guideIndex===guideSteps.length-1?'Finish guide ✓':'Continue →';
+}
+function markTutorialEvent(event){guideEvents.add(event);if($('tutorialOverlay')&&$('tutorialOverlay').classList.contains('open'))renderGuide();}
+function openGuide(){guideIndex=0;$('tutorialOverlay').classList.add('open');renderGuide();}
+function closeGuide(){ $('tutorialOverlay').classList.remove('open');try{localStorage.setItem('tootSpaGuideDone','1');}catch(e){} }
+function nextGuide(){const step=guideSteps[guideIndex];if(step?.event&&!guideEvents.has(step.event)){toast('Complete the objective or skip the guide.');return;}if(guideIndex<guideSteps.length-1){guideIndex++;renderGuide();}else closeGuide();}
+$('tutorialNext').addEventListener('click',nextGuide);$('tutorialSkip').addEventListener('click',()=>{toast('Field guide skipped. You can reopen it with the ? button.');closeGuide();});$('tutorialOpen').addEventListener('click',openGuide);
+
+const SLAP_STYLES=[
+ {id:'water',label:'WATER BALLOON!',color:0x48d9f2,text:'#b9f7ff',fartColor:0x8cefff,cloudCount:8,cloudLife:.8,strength:8.8},
+ {id:'jelly',label:'JELLY SPLAT!',color:0xf28acb,text:'#ffc4ea',fartColor:0xe8a6df,cloudCount:5,cloudLife:1.0,strength:7.1},
+ {id:'rubber',label:'BOING!',color:0xffd45e,text:'#fff0a9',fartColor:0xffdc8a,cloudCount:4,cloudLife:.55,strength:9.2},
+ {id:'bubbles',label:'BUBBLE POP!',color:0x8af2d2,text:'#c6ffec',fartColor:0x80f6d2,cloudCount:10,cloudLife:1.12,strength:7.7},
+ {id:'foam',label:'FOAM BURST!',color:0xb7e99a,text:'#e9ffd4',fartColor:0xb8edaa,cloudCount:7,cloudLife:.92,strength:6.8}
+];
+let slapStyleIndex=0,lastSlapStyle=null;
+const slapStyleHistory=[];
+function nextSlapStyle(){const style=SLAP_STYLES[slapStyleIndex%SLAP_STYLES.length];slapStyleIndex++;lastSlapStyle=style;slapStyleHistory.push(style.id);return style;}
+function spawnSlapEffect(g,style){
+ const origin=new THREE.Vector3(g.x,1.05,g.z+.88);
+ const baseMat=(opacity=.82)=>new THREE.MeshBasicMaterial({color:style.color,transparent:true,opacity,depthWrite:false});
+ const blob=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),baseMat(.72));
+ blob.position.copy(origin);blob.scale.set(style.id==='water'?.34:.26,style.id==='foam'?.24:.19,.055);scene.add(blob);
+ particles.push({mesh:blob,kind:'impactBlob',age:0,duration:.34,base:blob.scale.clone(),origin:origin.clone(),velocity:new THREE.Vector3(0,0,.12),gravity:0});
+ const count=style.id==='water'?12:style.id==='bubbles'?10:style.id==='foam'?8:style.id==='jelly'?7:6;
+ for(let i=0;i<count;i++){
+  const a=(i/count)*Math.PI*2+(style.id==='jelly'?.18:0),speed=(style.id==='water'?.9:style.id==='rubber'?1.12:style.id==='jelly'?.48:.68)*(0.72+R()*.55);
+  const size=style.id==='bubbles'?.045:style.id==='water'?.038:style.id==='jelly'?.065:.048;
+  const material=baseMat(style.id==='bubbles'?.62:.88);
+  const drop=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),material);
+  drop.position.copy(origin);drop.scale.set(size*(.8+R()*.8),size*(1+R()),size*(.8+R()*.7));scene.add(drop);
+  const vertical=(style.id==='bubbles'?.65:style.id==='foam'?.22:style.id==='jelly'?.08:.35)+(R()-.35)*.55;
+  const velocity=new THREE.Vector3(Math.cos(a)*speed,vertical,Math.sin(a)*speed*.28);
+  particles.push({mesh:drop,kind:'impactDrop',age:0,duration:style.id==='jelly'?.72:style.id==='bubbles'?.88:.58,velocity,gravity:style.id==='bubbles'?.5:style.id==='jelly'?.95:2.7,spin:(R()-.5)*8,base:drop.scale.clone()});
+ }
+ if(style.id==='rubber'||style.id==='water'){
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.18,.025,8,24),baseMat(.78));ring.position.copy(origin);scene.add(ring);
+  particles.push({mesh:ring,kind:'impactRing',age:0,duration:.42,baseRadius:.18});
+ }
+}
+function spank(g,robotic=false){if(!g||g.cd>0)return false;const style=nextSlapStyle();g.cd=.72;g.jump=0;g.jv=0;g.react=.72;g.flinch=.48;g.armRaise=.72;g.mood=Math.floor(R()*3);g.robotHit=robotic?1:0;g.lastSlapStyle=style.id;
+ g.buttCheeks.forEach(c=>softBodyHit(c,style.strength,style.id));
+ spawnSlapEffect(g,style);
+ S.gas=Math.min(S.cap,S.gas+S.gpp*S.gasMultiplier*(.85+R()*.35));const p=new THREE.Vector3(g.x,1.15,g.z+.62);showFx(p,style.label,style.text);
+ const poopEvent=R()<S.contaminationChance;
+ setTimeout(()=>{fartCloudBurst(g,poopEvent,style);fartIntoTube(g,poopEvent);showFx(new THREE.Vector3(g.x,2,g.z+.82),poopEvent?'UH-OH!':'PFFFT! 💨',poopEvent?'#b8793d':'#91ffd4');},170);
+ if(!robotic){armPunch=1;const dx=g.x-player.pos.x;const side=dx===0?1:Math.sign(dx);arm.rotation.z=-side*.15;}
+ markTutorialEvent('slap');return true;
+}
+function closestGuest(){const forward=new THREE.Vector3();camera.getWorldDirection(forward);let best=null,bestDist=99,bestDot=-1;
+ for(const g of S.guests){const to=new THREE.Vector3(g.x-player.pos.x,1.1-player.pos.y,g.z-player.pos.z);const dist=to.length();const dot=to.normalize().dot(forward);if(dist<6.5&&dot>.72&&dot>bestDot&&g.cd<=0){best=g;bestDist=dist;bestDot=dot;}}
+ return best;
+}
+function slap(){const g=closestGuest();if(g){spank(g,false);}else toast('Move closer and aim your crosshair at a guest!');}
+
+// The laptop is now a four-department business system with a much larger, mostly open catalogue.
+const upgrades=[
+ {id:'capacity',name:'Bigger Gas Tank',desc:'+60 storage without changing the outside tank size.',cost:85,buy(){S.cap+=60;S.capLevel++;updateStockVisuals(.35);}},
+ {id:'tube',name:'Wide Collection Pipes',desc:'+1 gas per boost and faster-looking airflow.',cost:125,buy(){S.pipeLevel++;S.gpp+=1;rebuildPipes();}},
+ {id:'arm',name:'Reinforced Slap Glove',desc:'+2 gas every time you boost a captured guest.',cost:150,buy(){S.armLevel++;S.gpp+=2;}},
+ {id:'robot',name:'Robot Multi-Slapper',desc:'Adds overhead robot arms that boost several chambers automatically.',cost:275,buy(){S.robot++;updateRobotVisual();}},
+ {id:'processor',name:'Automatic Jar Filler',desc:'Automatically converts stored gas into jars.',cost:325,buy(){S.processor++;processor.scale.setScalar(1+S.processor*.035);addProcessorModule();}},
+ {id:'speed',name:'Processor Turbo',desc:'Shortens the automatic filling cycle.',cost:210,buy(){S.processorSpeed++;}},
+ {id:'price',name:'Premium Jar Labels',desc:'Customers pay $2 more for each clean jar.',cost:185,buy(){S.jarPrice+=2;S.priceLevel++;addJarCrate();}},
+ {id:'traffic',name:'Downtown Billboard',desc:'Brings more shoppers through the front door.',cost:240,buy(){S.customerBoost++;S.trafficLevel++;createShopper(shoppers.length);createShopper(shoppers.length);}},
+ {id:'service',name:'Guest Service Training',desc:'Raises passive spa income per captured guest.',cost:195,buy(){S.dues+=.25;S.serviceLevel++;}},
+ {id:'bubbleLens',name:'Long-Range Bubble Lens',desc:'+1.5m capture range per level.',cost:180,buy(){S.captureRange+=1.5;}},
+ {id:'ventPump',name:'Chamber Vent Pump',desc:'Raises passive gas extraction from every occupied chamber.',cost:220,buy(){S.passiveGas+=.16;}},
+ {id:'filter',name:'Triple-Layer Filter',desc:'Reduces the chance of a contaminated jar.',cost:260,buy(){S.contaminationChance=Math.max(.001,S.contaminationChance*.68);}},
+ {id:'marketing',name:'Local Radio Campaign',desc:'More shoppers arrive and queue more often.',cost:285,buy(){S.customerBoost+=1;S.trafficLevel++;createShopper(shoppers.length);}},
+ {id:'staff',name:'Extra Spa Crew',desc:'Adds $0.18 per captured guest each second.',cost:310,buy(){S.dues+=.18;}},
+ {id:'sprint',name:'Quick-Step Trainers',desc:'Increases walking speed by 8%.',cost:195,buy(){player.speed*=1.08;}},
+ {id:'gasBooster',name:'Pressure Booster',desc:'+15% output from every gas collection.',cost:335,buy(){S.gasMultiplier*=1.15;}},
+ {id:'jarSeal',name:'Vacuum-Sealed Lids',desc:'Adds $3 to every clean jar sale.',cost:340,buy(){S.jarPrice+=3;}},
+ {id:'captureCore',name:'Bubble Launcher Core',desc:'Faster bubble capture travel and faster auto-snare systems.',cost:390,buy(){S.captureSpeed+=.3;}}
+];
+const buildItems=[
+ {id:'booth',name:'Second Treatment Wing',desc:'Adds four Bubble Capture Chambers and room for four more visitors.',cost:520,once:true,buy(){S.room+=4;S.boothLevel++;expandRoomVisual();ensureGuestPads();addGuest();addGuest();updateRobotVisual();addBuildVisual('booth','SECOND WING',0x8cefd7,'wing');}},
+ {id:'secondline',name:'Twin Collection Line',desc:'Builds a second processing line and adds +3 gas per boost.',cost:690,once:true,buy(){buildSecondLine();S.gpp+=3;S.pipeLevel++;rebuildPipes();addBuildVisual('secondline','TWIN LINE',0x76e5d3,'tubes');}},
+ {id:'rushcontract',name:'Downtown Rush Contract',desc:'More visitors arrive; adds four shoppers to the rotation.',cost:850,once:true,buy(){S.customerBoost+=2;S.trafficLevel+=2;for(let i=0;i<4;i++)createShopper(shoppers.length);addBuildVisual('rushcontract','RUSH DEAL',0xffbd6c,'sign');}},
+ {id:'premiumgas',name:'Premium Gas Refinery',desc:'+5 gas per boost and a bright new refining tower.',cost:1125,once:true,buy(){S.gpp+=5;S.pipeLevel+=2;rebuildPipes();addBuildVisual('premiumgas','REFINERY',0x7ce7ef,'tower');}},
+ {id:'vipservice',name:'VIP Treatment Contract',desc:'Adds $8 per jar and boosts guest income and traffic.',cost:1650,once:true,buy(){S.jarPrice+=8;S.customerBoost+=2;S.serviceLevel++;S.dues+=.4;for(let i=0;i<3;i++)createShopper(shoppers.length);addBuildVisual('vipservice','VIP LOUNGE',0xf5c56c,'lounge');}},
+ {id:'coolingtower',name:'Crystal Cooling Tower',desc:'Improves gas extraction by +0.12 per guest each second.',cost:310,once:true,buy(){S.passiveGas+=.12;addBuildVisual('coolingtower','COOLING',0x72dcff,'tower');}},
+ {id:'bubblebar',name:'Bubble Tea Counter',desc:'A new side business adds $0.70 income per guest each second.',cost:360,once:true,buy(){S.dues+=.7;addBuildVisual('bubblebar','BUBBLE BAR',0xff8ec5,'bar');}},
+ {id:'neonatrium',name:'Neon Atrium',desc:'Raises guest comfort income and attracts more walk-ins.',cost:420,once:true,buy(){S.dues+=.32;S.customerBoost++;createShopper(shoppers.length);addBuildVisual('neonatrium','NEON ATRIUM',0xff70bd,'neon');}},
+ {id:'capturegate',name:'Auto Bubble Gate',desc:'Every so often it automatically catches a roaming visitor when space is available.',cost:540,once:true,buy(){S.autoCapture=true;S.captureSpeed+=.25;addBuildVisual('capturegate','AUTO GATE',0x77f5e4,'gate');}},
+ {id:'cleanroom',name:'Cleanroom Filtration Lab',desc:'Cuts contamination chance by 75% and adds +0.08 gas per guest.',cost:585,once:true,buy(){S.contaminationChance=Math.max(.001,S.contaminationChance*.25);S.passiveGas+=.08;addBuildVisual('cleanroom','CLEAN LAB',0x9ce7b5,'lab');}},
+ {id:'vipLounge',name:'Skyline VIP Lounge',desc:'VIP jars sell for $7 more and guests pay better service fees.',cost:720,once:true,buy(){S.jarPrice+=7;S.dues+=.38;S.customerBoost++;addBuildVisual('vipLounge','VIP SKYLINE',0xffd17d,'lounge');}},
+ {id:'shippingdock',name:'Express Shipping Dock',desc:'Adds three shoppers to your rotation and +$0.25 per guest income.',cost:460,once:true,buy(){for(let i=0;i<3;i++)createShopper(shoppers.length);S.dues+=.25;addBuildVisual('shippingdock','SHIP DOCK',0x8bd4ef,'dock');}},
+ {id:'warehouse',name:'Cold Storage Warehouse',desc:'+120 gas capacity and safer jar storage.',cost:495,once:true,buy(){S.cap+=120;updateStockVisuals(.3);addBuildVisual('warehouse','COLD STORE',0x8ed9f6,'storage');}},
+ {id:'solarroof',name:'Solar Roof Array',desc:'Adds $1.10 passive income every second.',cost:620,once:true,buy(){S.flatIncome+=1.1;addBuildVisual('solarroof','SOLAR ROOF',0xffdc79,'solar');}},
+ {id:'juicebar',name:'Fizz Juice Bar',desc:'Adds $0.55 per active guest each second.',cost:390,once:true,buy(){S.dues+=.55;addBuildVisual('juicebar','FIZZ BAR',0xf5a4cb,'bar');}},
+ {id:'soundstage',name:'Influencer Sound Stage',desc:'More visitors arrive and jar sales get a $2 boost.',cost:680,once:true,buy(){S.customerBoost+=2;S.jarPrice+=2;createShopper(shoppers.length);createShopper(shoppers.length);addBuildVisual('soundstage','SOUND STAGE',0xc1a1fa,'stage');}},
+ {id:'roofgarden',name:'Rooftop Garden',desc:'Adds $0.85 passive income and a soft guest comfort bonus.',cost:510,once:true,buy(){S.flatIncome+=.85;S.dues+=.12;addBuildVisual('roofgarden','ROOF GARDEN',0x87cf91,'garden');}},
+ {id:'venttower',name:'Atmospheric Vent Tower',desc:'Raises passive chamber extraction by +0.24 per guest.',cost:760,once:true,buy(){S.passiveGas+=.24;S.gasMultiplier*=1.05;addBuildVisual('venttower','VENT TOWER',0x7cefe0,'tower');}},
+ {id:'giftshop',name:'Spa Gift Shop',desc:'Adds $5 to every clean jar sale and +$0.20 guest income.',cost:735,once:true,buy(){S.jarPrice+=5;S.dues+=.2;addBuildVisual('giftshop','GIFT SHOP',0xf7a4c7,'shop');}},
+ {id:'monorail',name:'Skyline Monorail Stop',desc:'Customers arrive 35% more often and spend more.',cost:890,once:true,buy(){S.customerBoost+=2;S.jarPrice+=3;S.trafficLevel+=2;addBuildVisual('monorail','MONORAIL',0x84d6ff,'rail');}},
+ {id:'orbital',name:'Orbital Air Extractor',desc:'+8 gas per boost and +0.1 passive extraction per guest.',cost:1380,once:true,buy(){S.gpp+=8;S.passiveGas+=.1;S.gasMultiplier*=1.12;addBuildVisual('orbital','ORBITAL',0xc5a2ff,'orbital');}},
+ {id:'training',name:'Bubble Catch Training Hall',desc:'Capture range +2m and movement speed +12%.',cost:640,once:true,buy(){S.captureRange+=2;player.speed*=1.12;addBuildVisual('training','TRAINING',0x7de8c8,'hall');}},
+ {id:'secondFloor',name:'Upper Spa Annex',desc:'Adds four more chambers and another real room wing.',cost:1750,once:true,buy(){S.room+=4;expandRoomVisual();ensureGuestPads();addGuest();addGuest();updateRobotVisual();S.dues+=.15;addBuildVisual('secondFloor','UPPER ANNEX',0xb89cff,'wing');}}
+];
+const researchItems=[
+ {id:'gasPhysics',name:'Gas Flow Physics',desc:'+20% gas output from every chamber.',cost:430,once:true,buy(){S.gasMultiplier*=1.2;addBuildVisual('gasPhysics','FLOW LAB',0x81e8db,'lab');}},
+ {id:'pressureBalance',name:'Pressure Balancing',desc:'+3 gas per manual boost and +0.05 passive output.',cost:390,once:true,buy(){S.gpp+=3;S.passiveGas+=.05;addBuildVisual('pressureBalance','PRESSURE',0x7bc8f4,'crystal');}},
+ {id:'bubbleStability',name:'Bubble Stabilization',desc:'Makes the bubble catcher move captured visitors 35% faster.',cost:360,once:true,buy(){S.captureSpeed+=.35;addBuildVisual('bubbleStability','STABILITY',0x8df4e3,'crystal');}},
+ {id:'odorNeutralizer',name:'Odor Neutralizer',desc:'Cuts jar contamination chance in half.',cost:475,once:true,buy(){S.contaminationChance=Math.max(.0005,S.contaminationChance*.5);addBuildVisual('odorNeutralizer','NEUTRALIZER',0xa2e7b8,'lab');}},
+ {id:'premiumPackaging',name:'Premium Packaging Science',desc:'Adds $6 to every clean jar sale.',cost:520,once:true,buy(){S.jarPrice+=6;addBuildVisual('premiumPackaging','PACKAGING',0xf6c987,'jar');}},
+ {id:'demandStudy',name:'Visitor Demand Study',desc:'Adds a customer boost and two more shoppers.',cost:420,once:true,buy(){S.customerBoost++;createShopper(shoppers.length);createShopper(shoppers.length);addBuildVisual('demandStudy','DEMAND LAB',0x9bd8ff,'lab');}},
+ {id:'softbodyResearch',name:'Softbody Flow Research',desc:'Improves passive output by +0.18 per guest.',cost:580,once:true,buy(){S.passiveGas+=.18;addBuildVisual('softbodyResearch','SOFTBODY',0xe5a9d5,'crystal');}},
+ {id:'roboticsResearch',name:'Robotics Research',desc:'Adds another robot multi-slapper level.',cost:680,once:true,buy(){S.robot++;updateRobotVisual();addBuildVisual('roboticsResearch','ROBOTICS',0xb8a1ec,'gear');}},
+ {id:'microfiltration',name:'Micro-Filtration',desc:'Reduces contamination chance by another 60%.',cost:640,once:true,buy(){S.contaminationChance=Math.max(.0002,S.contaminationChance*.4);addBuildVisual('microfiltration','MICRO FILTER',0x92efd4,'filter');}},
+ {id:'tourismScience',name:'Tourism Analytics',desc:'Adds $0.9 guest income and raises jar prices by $2.',cost:760,once:true,buy(){S.dues+=.9;S.jarPrice+=2;addBuildVisual('tourismScience','TOURISM',0xffd083,'lab');}},
+ {id:'vacuumTheory',name:'Vacuum Chamber Theory',desc:'+15% gas output and +100 gas tank capacity.',cost:880,once:true,buy(){S.gasMultiplier*=1.15;S.cap+=100;updateStockVisuals(.3);addBuildVisual('vacuumTheory','VACUUM LAB',0x83dcf7,'tower');}},
+ {id:'salesForecast',name:'Sales Forecast AI',desc:'Customers pay 15% more and arrive more often.',cost:950,once:true,buy(){S.jarPrice=Math.round(S.jarPrice*1.15);S.customerBoost+=2;addBuildVisual('salesForecast','SALES AI',0xb6a3f5,'orbital');}}
+];
+const contractItems=[
+ {id:'schoolTrip',name:'School Science Tour',desc:'A small group books a tour. Get $250 back and +$0.20 guest income.',cost:120,once:true,buy(){S.money+=250;S.dues+=.2;for(let i=0;i<2;i++)createShopper(shoppers.length);addBuildVisual('schoolTrip','SCIENCE TOUR',0xf0d27e,'sign');}},
+ {id:'mallPopUp',name:'Mall Pop-Up Weekend',desc:'Earn a $360 event payment and boost traffic.',cost:190,once:true,buy(){S.money+=360;S.customerBoost+=2;for(let i=0;i<3;i++)createShopper(shoppers.length);addBuildVisual('mallPopUp','MALL POP-UP',0xff9cc8,'sign');}},
+ {id:'hotelDeal',name:'Hotel Concierge Deal',desc:'Earn $500 and add $2 to every jar sale.',cost:280,once:true,buy(){S.money+=500;S.jarPrice+=2;S.customerBoost++;addBuildVisual('hotelDeal','HOTEL DEAL',0xe5ca90,'sign');}},
+ {id:'festival',name:'City Festival Booth',desc:'Earn $650 and bring a wave of visitors.',cost:350,once:true,buy(){S.money+=650;S.customerBoost+=3;for(let i=0;i<5;i++)createShopper(shoppers.length);addBuildVisual('festival','CITY FEST',0xff8dc3,'stage');}},
+ {id:'sportsArena',name:'Arena Hospitality Deal',desc:'Earn $850 and add $0.45 income per guest.',cost:480,once:true,buy(){S.money+=850;S.dues+=.45;S.customerBoost+=2;addBuildVisual('sportsArena','ARENA DEAL',0x89cfff,'sign');}},
+ {id:'airport',name:'Airport Lounge Contract',desc:'Earn $1,200, add $4 jar value and boost visitor traffic.',cost:650,once:true,buy(){S.money+=1200;S.jarPrice+=4;S.customerBoost+=3;addBuildVisual('airport','AIRPORT',0x9be6e1,'lounge');}},
+ {id:'movieStudio',name:'Movie Studio Catering',desc:'Earn $1,650 and add $0.7 income per captured visitor.',cost:850,once:true,buy(){S.money+=1650;S.dues+=.7;S.customerBoost+=2;addBuildVisual('movieStudio','STUDIO DEAL',0xc6a0f5,'stage');}},
+ {id:'cityPass',name:'Citywide Spa Pass',desc:'Earn $2,200 and add $8 to every clean jar sale.',cost:1100,once:true,buy(){S.money+=2200;S.jarPrice+=8;S.customerBoost+=3;addBuildVisual('cityPass','CITY PASS',0xffd77a,'sign');}}
+];
+let shopTab='upgrades';
+function upgradeLevel(u){
+ if(S.upgradeLevels&&S.upgradeLevels[u.id]!==undefined)return S.upgradeLevels[u.id];
+ if(u.id==='capacity')return S.capLevel;if(u.id==='robot')return S.robot;if(u.id==='processor')return S.processor;
+ if(u.id==='speed')return S.processorSpeed;if(u.id==='tube')return S.pipeLevel;if(u.id==='arm')return S.armLevel;
+ if(u.id==='traffic')return S.trafficLevel;if(u.id==='service')return S.serviceLevel;if(u.id==='price')return S.priceLevel;if(u.id==='booth')return S.boothLevel||0;
+ return u.level||0;
+}
+function shopCost(item){return Math.round(item.cost*Math.pow(1.38,item.once?0:upgradeLevel(item)));}
+function buildPremiumFloor(){
+ const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');
+ x.fillStyle='#ead8ee';x.fillRect(0,0,512,512);
+ for(let y=0;y<512;y+=64)for(let xx=0;xx<512;xx+=64){x.fillStyle=((xx+y)/64)%2?'#f7edf7':'#e4cfe9';x.fillRect(xx+2,y+2,60,60);x.strokeStyle='rgba(123,83,135,.28)';x.lineWidth=2;x.strokeRect(xx+2,y+2,60,60);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(xx+8,y+8,22,3);}
+ const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(4,4);floor.material.map=tex;floor.material.color.set(0xffffff);floor.material.needsUpdate=true;
+ const border=mat(0x8a668f,.55,.1);for(const xPos of [-12.7,12.7])box(.12,.08,25.5,M.gold,xPos,.015,0);
+ toast('New marble tile floor built!');
+}
+function buildDecorPackage(){
+ addPalm(-10.7,-7.5,.76);addPalm(10.7,-7.5,.76);
+ addWallArt(-12.74,3.1,3.1,Math.PI/2,0xf2c76f);addWallArt(12.74,3.1,3.1,-Math.PI/2,0xe6a2c4);
+ const crate=box(1.2,.68,.75,mat(0x9b648c),-9.5,.34,6.1);box(1.25,.08,.79,M.gold,-9.5,.72,6.1);
+ for(let i=0;i<3;i++){cyl(.1,.12,.3,mat([0x80d9c5,0xf59fc0,0xffd05a][i]),-9.9+i*.38,.91,6.0,scene,12);}
+}
+function buildSideWindows(){
+ const texture=makeCityTexture(12);const imageMat=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide});
+ for(const z of [-7,1]){
+  const image=new THREE.Mesh(new THREE.PlaneGeometry(3.35,2.15),imageMat);image.rotation.y=Math.PI/2;image.position.set(12.77,3.15,z);scene.add(image);
+  box(.14,2.32,.14,M.trim,12.72,3.15,z-1.72);box(.14,2.32,.14,M.trim,12.72,3.15,z+1.72);
+  box(.14,.14,3.55,M.gold,12.72,4.31,z);box(.14,.14,3.55,M.gold,12.72,1.99,z);
+ }
+}
+function buildSecondLine(){
+ const g=new THREE.Group();g.position.set(5.1,0,-7.1);scene.add(g);
+ box(1.35,.35,1.45,mat(0x685078),0,.2,0,g);cyl(.38,.38,1.15,M.glass,0,1.03,0,g,22);
+ cyl(.41,.41,.09,M.gold,0,.47,0,g,22);cyl(.41,.41,.09,M.gold,0,1.6,0,g,22);
+ ball(.23,.23,.23,M.pipeGlow,0,1.03,.23,g);
+ box(.85,.12,.55,M.gold,0,1.85,0,g);
+}
+function buildLounge(){
+ box(2.6,.26,.68,mat(0x725176),-10.2,.38,-3.1);box(2.6,.68,.16,mat(0x9b78a9),-10.2,.82,-3.38);
+ for(const x of [-11.1,-9.3])cyl(.045,.045,.38,M.gold,x,.18,-3.1,scene,10);
+ cyl(.38,.08,.62,M.gold,-7.9,.31,-3.05,scene,18);ball(.13,.05,.13,mat(0x83c7df),-7.9,.65,-3.05);
+}
+const buildVisuals=[];
+function addBuildVisual(id,label,color=0x78e5d4,shape='tower'){
+ const index=buildVisuals.length,side=index%2===0?-1:1,row=Math.floor(index/2);
+ const group=new THREE.Group();group.position.set(side*11.45,0,-.35-row*1.18);scene.add(group);
+ const base=box(.92,.18,.92,mat(0x574366,.4,.2),0,.09,0,group);base.receiveShadow=true;
+ box(.86,.055,.86,M.gold,0,.205,0,group);
+ const coreMat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.36,roughness:.28,metalness:.16});
+ if(['tower','filter','orbital'].includes(shape)){cyl(.22,.3,.86,coreMat,0,.67,0,group,18);cyl(.29,.29,.08,M.gold,0,1.13,0,group,18);}
+ else if(['bar','shop','dock','storage','wing'].includes(shape)){box(.64,.62,.52,coreMat,0,.55,0,group);box(.68,.08,.56,M.gold,0,.9,0,group);}
+ else if(['lounge','stage','hall'].includes(shape)){box(.66,.48,.58,coreMat,0,.46,0,group);for(const x of [-.24,.24])cyl(.035,.035,.55,M.gold,x,.74,-.02,group,10);}
+ else if(['neon','gate','sign'].includes(shape)){box(.72,.12,.18,M.cageFrame,0,.34,0,group);const hoop=new THREE.Mesh(new THREE.TorusGeometry(.28,.045,8,24),coreMat);hoop.position.set(0,.77,0);group.add(hoop);}
+ else if(['fan','gear','solar','rail','orbital'].includes(shape)){cyl(.25,.25,.1,M.cageFrame,0,.34,0,group,16);for(let b=0;b<4;b++){const blade=box(.08,.035,.46,coreMat,0,.42,-.16,group);blade.rotation.y=b*Math.PI/2;}}
+ else if(['crystal','jar'].includes(shape)){const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.38,1),coreMat);crystal.position.y=.66;group.add(crystal);}
+ else if(['garden'].includes(shape)){cyl(.32,.36,.3,mat(0x956c87),0,.32,0,group,16);for(let k=0;k<5;k++){const leaf=ball(.1,.34,.1,mat(0x60c28a),Math.cos(k*1.256)*.2,.72,Math.sin(k*1.256)*.2,group);leaf.rotation.z=Math.cos(k*1.256)*.6;}}
+ else {box(.55,.55,.5,coreMat,0,.5,0,group);}
+ const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=64;const lctx=labelCanvas.getContext('2d');
+ lctx.fillStyle='#302442';lctx.fillRect(0,0,256,64);lctx.strokeStyle='#ffe09a';lctx.lineWidth=4;lctx.strokeRect(2,2,252,60);lctx.fillStyle='#fff';lctx.font='bold 19px system-ui';lctx.textAlign='center';lctx.fillText(label.slice(0,20),128,40);
+ const plaque=new THREE.Mesh(new THREE.PlaneGeometry(.88,.22),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(labelCanvas),transparent:false}));plaque.position.set(0,1.27,.31);group.add(plaque);
+ const lamp=new THREE.PointLight(color,.24,3);lamp.position.set(0,1.15,0);group.add(lamp);
+ buildVisuals.push({id,group,label});
+}
+function purchaseShopItem(item){
+ const once=!!item.once,cost=shopCost(item),owned=once&&!!S.ownedBuilds[item.id];
+ if(owned)return false;
+ if(S.money<cost){toast('You need '+money(cost)+' for '+item.name+'.');return false;}
+ S.money-=cost;
+ if(once)S.ownedBuilds[item.id]=true;else S.upgradeLevels[item.id]=(S.upgradeLevels[item.id]||0)+1;
+ item.buy();
+ if(buildItems.includes(item))markTutorialEvent('build');
+ markTutorialEvent('buy');
+ renderShop();refresh();toast(item.name+' purchased!');return true;
+}
+function renderShop(){
+ const holder=$('upgrades');holder.innerHTML='';
+ const catalogue={upgrades,build:buildItems,research:researchItems,contracts:contractItems};
+ const items=catalogue[shopTab]||upgrades;
+ const notes={upgrades:'MACHINES · Repeatable upgrades for capture range, gas flow, automation, movement and sales.',build:'BUILD · 23 physical spa expansions. Every module changes income, capacity, capture or production. Almost everything is available right away.',research:'RESEARCH · Permanent discoveries that improve gas science, packaging, capture tech and customer demand.',contracts:'CONTRACTS · One-time business deals. Pay the setup cost, collect the contract payment and unlock new traffic.'};
+ $('shopNote').textContent=notes[shopTab]||notes.upgrades;
+ document.querySelectorAll('.shop-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===shopTab));
+ items.forEach(item=>{
+  const owned=!!(item.once&&S.ownedBuilds[item.id]);
+  const level=item.once?0:upgradeLevel(item),cost=shopCost(item);
+  const row=document.createElement('div');row.className='shop-item';
+  const info=document.createElement('div');
+  const state=owned?'OWNED':(level?'Lv. '+level:'AVAILABLE');
+  info.innerHTML='<b>'+item.name+' <span style="font-size:9px;color:#977b9c">'+state+'</span></b><small>'+item.desc+'</small>';
+  const btn=document.createElement('button');btn.className='shop-buy';btn.textContent=owned?'OWNED':money(cost);
+  btn.disabled=owned||S.money<cost;btn.addEventListener('click',()=>purchaseShopItem(item));
+  row.append(info,btn);holder.append(row);
+ });
+}
+const LAPTOP_OPEN_RANGE=3.0,LAPTOP_CLOSE_RANGE=3.55;
+function openLaptop(){
+ if(distanceXZ(shopLaptop.position.x,shopLaptop.position.z)>LAPTOP_OPEN_RANGE){toast('Walk up to the laptop first.');return;}
+ shopTab='upgrades';renderShop();$('panel').classList.add('open');$('interact').hidden=true;
+}
+function closeLaptop(){
+ $('panel').classList.remove('open');nearbyAction=null;
+}
+function cleanContaminatedJar(){
+ if(S.dirtyJars<1){toast('No contaminated jar to remove.');return;}
+ S.dirtyJars--;S.jars=Math.max(0,S.jars-1);S.gas=Math.min(S.cap,S.gas+10);
+ updateStockVisuals(.35);refresh();showFx(new THREE.Vector3(6.65,1.45,-4.55),'BAD JAR REMOVED','#c28a61');toast('Contaminated jar removed. Its gas load is back—run it through the processor again.');
+}
+function removeFromShelf(){cleanContaminatedJar();}
+function processOneJar(){
+ if(S.gas<10){toast('The tank needs at least 10 gas.');return;}
+ processGasIntoJars(1);updateStockVisuals(.3);refresh();showFx(new THREE.Vector3(8.1,2,-7.2),'JAR FILLED!','#8cffd4');toast(S.dirtyJars?'Contaminated jar — take it to the waste bin!':'One fresh jar is on the shelf.');markTutorialEvent('process');
+}
+// Input: WASD + pointer lock on desktop; touch joystick and swipe-look on mobile.
+const keys={};let joy={x:0,y:0},touchLook=null,mouseLocked=false;
+const movementKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+addEventListener('keydown',e=>{
+ if(e.code==='Escape'&&$('panel').classList.contains('open')){closeLaptop();return;}
+ const shopOpen=$('panel').classList.contains('open');
+ // Keep movement enabled while the laptop is open so walking away can close it.
+ if(shopOpen&&!movementKeys.has(e.code))return;
+ if(e.code==='KeyE'){e.preventDefault();performInteraction();return;}
+ if(e.code==='KeyQ'){e.preventDefault();captureClosestTarget();return;}
+ keys[e.code]=true;
+ if(e.code==='Space'){e.preventDefault();slap();}
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+});
+addEventListener('keyup',e=>keys[e.code]=false);
+$('look').onclick=()=>{if(document.pointerLockElement===$('game')){document.exitPointerLock();return;}$('game').requestPointerLock?.();};
+document.addEventListener('pointerlockchange',()=>{mouseLocked=document.pointerLockElement===$('game');$('look').style.background=mouseLocked?'#8ce9c9':'';});
+document.addEventListener('mousemove',e=>{if(!mouseLocked)return;player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.0018;player.pitch=Math.max(-.85,Math.min(.75,player.pitch));});
+$('game').addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};$('game').setPointerCapture?.(e.pointerId);}else if(!mouseLocked&&e.button===0){/* Click-to-slap for mouse players */slap();}});
+$('game').addEventListener('pointermove',e=>{if(touchLook&&e.pointerId===touchLook.id){const dx=e.clientX-touchLook.x,dy=e.clientY-touchLook.y;player.yaw-=dx*.004;player.pitch-=dy*.003;player.pitch=Math.max(-.85,Math.min(.75,player.pitch));touchLook.x=e.clientX;touchLook.y=e.clientY;}});
+$('game').addEventListener('pointerup',e=>{if(touchLook&&e.pointerId===touchLook.id)touchLook=null;});
+const joyBase=$('joystick'),knob=$('knob');let joyPointer=null;
+joyBase.addEventListener('pointerdown',e=>{joyPointer=e.pointerId;joyBase.setPointerCapture(e.pointerId);moveJoy(e);});
+joyBase.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)moveJoy(e);});
+function moveJoy(e){const r=joyBase.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=34,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max;}joy.x=dx/max;joy.y=dy/max;knob.style.left=(30+dx)+'px';knob.style.top=(30+dy)+'px';}
+function resetJoy(){joyPointer=null;joy.x=joy.y=0;knob.style.left='30px';knob.style.top='30px';}
+joyBase.addEventListener('pointerup',resetJoy);joyBase.addEventListener('pointercancel',resetJoy);
+$('slap').onclick=slap;
+$('capture').onclick=captureClosestTarget;
+$('closeShop').onclick=closeLaptop;
+document.querySelectorAll('.shop-tab').forEach(b=>b.addEventListener('click',()=>{shopTab=b.dataset.tab;renderShop();}));
+$('interact').onclick=performInteraction;
+$('full').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>toast('Fullscreen is not supported in this browser.'));else document.exitFullscreen?.();};
+let nearbyAction=null;
+function distanceXZ(x,z){return Math.hypot(player.pos.x-x,player.pos.z-z);}
+function refreshInteraction(){
+ if($('panel').classList.contains('open')){
+  // The laptop interface is tied to physical proximity; step away and it closes.
+  if(distanceXZ(shopLaptop.position.x,shopLaptop.position.z)>LAPTOP_CLOSE_RANGE)closeLaptop();
+  else{nearbyAction=null;$('interact').hidden=true;return;}
+ }
+ let next=null;
+ if(distanceXZ(shopLaptop.position.x,shopLaptop.position.z)<3.0)next={type:'laptop',title:'OPEN LAPTOP',hint:'Press E · Business shop'};
+ else if(S.dirtyJars>0&&distanceXZ(6.65,-4.55)<2.8)next={type:'clean',title:'REMOVE BAD JAR',hint:'Press E · Use waste bin'};
+ else if(distanceXZ(8.5,-7.2)<3.0)next={type:'processor',title:'USE PROCESSOR',hint:S.gas>=10?'Press E · Fill 1 jar':'Need 10 gas to fill a jar'};
+ nearbyAction=next;
+ $('interact').hidden=!next;
+ if(next){$('interactTitle').textContent=next.title;$('interactHint').textContent=next.hint;}
+ const catchable=!!closestCaptureTarget()&&S.guests.length<S.room;
+ $('capture').hidden=!catchable;
+}
+function performInteraction(){
+ if(!nearbyAction){toast('Walk closer to the laptop or a machine.');return;}
+ if(nearbyAction.type==='laptop'){openLaptop();return;}
+ if(nearbyAction.type==='clean'){removeFromShelf();refreshInteraction();return;}
+ if(nearbyAction.type==='processor'){processOneJar();refreshInteraction();return;}
+}
+function refresh(){
+ $('money').textContent=money(S.money);$('gas').textContent=Math.floor(S.gas)+' / '+S.cap;
+ $('jars').textContent=S.dirtyJars?S.jars+' ('+S.dirtyJars+' dirty)':''+S.jars;
+ $('guestCount').textContent=S.guests.length+' / '+S.room;$('income').textContent=money(S.guests.length*S.dues*S.incomeMultiplier+S.flatIncome)+'/s';$('served').textContent=S.orders;
+ drawLaptopScreen();
+}
+
+let last=performance.now(),robotPulse=0;
+function animate(now){requestAnimationFrame(animate);const dt=Math.min(.04,(now-last)/1000);last=now;
+ // Walk in all three dimensions with simple room boundaries.
+ const fwd=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y;
+ const str=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x;
+ const len=Math.hypot(fwd,str)||1;const speed=player.speed*dt;
+ player.pos.x+=(-Math.sin(player.yaw)*fwd+Math.cos(player.yaw)*str)/len*speed;
+ player.pos.z+=(-Math.cos(player.yaw)*fwd-Math.sin(player.yaw)*str)/len*speed;
+ player.pos.x=Math.max(-11.7,Math.min(11.7,player.pos.x));player.pos.z=Math.max(-11.7-S.roomLevel*8,Math.min(11.7,player.pos.z));
+ camera.position.copy(player.pos);camera.rotation.set(player.pitch,player.yaw,0);
+ // Bubble catcher charge orb pulses while the player aims.
+ launcherOrb.scale.setScalar(.9+.12*Math.sin(now*.006));launcherRing.rotation.z+=dt*.8;
+ // Arm pull-back, forward slap, then recovery.
+ if(armPunch>0){armPunch=Math.max(0,armPunch-dt*2.2);const t=1-armPunch;let back,forward;if(t<.28){back=t/.28;arm.position.set(.42,-.44+back*.12,-.82+back*.18);arm.rotation.x=-back*.85;arm.rotation.y=0;}else if(t<.58){forward=(t-.28)/.3;arm.position.set(.42,-.32-forward*.04,-.64-forward*.3);arm.rotation.x=-.85+forward*1.55;}else{const q=(t-.58)/.42;arm.position.set(.42,-.36-q*.08,-.94+q*.12);arm.rotation.x=.7*(1-q);}}
+ else{arm.position.lerp(new THREE.Vector3(.42,-.44,-.82),Math.min(1,dt*7));arm.rotation.x*=Math.max(0,1-dt*8);arm.rotation.y*=Math.max(0,1-dt*8);arm.rotation.z*=Math.max(0,1-dt*8);}
+ S.guests.forEach(g=>{
+  g.cd=Math.max(0,g.cd-dt);g.react=Math.max(0,g.react-dt);g.flinch=Math.max(0,g.flinch-dt*3.2);
+  g.jump=0;g.jv=0;g.armRaise=Math.max(0,g.armRaise-dt*2.4);
+  g.group.position.y=.08;
+  g.arms.forEach(a=>{const target=a.side*(.12+g.armRaise*1.25);a.pivot.rotation.z+=(target-a.pivot.rotation.z)*Math.min(1,dt*13);});
+  g.group.rotation.x=-g.flinch*.08;
+  g.group.rotation.z=Math.sin(now*.008)*.012-g.flinch*.07;
+  g.head.rotation.x+=((g.react>0?-.22:0)-g.head.rotation.x)*Math.min(1,dt*10);
+  g.head.rotation.y+=((g.react>0?.16:0)-g.head.rotation.y)*Math.min(1,dt*6);
+  const surprised=g.react>0;
+  g.mouth.scale.set(
+   surprised?(g.mood===0?.065:.12):.085,
+   surprised?(g.mood===0?.085:(g.mood===1?.018:.05)):.027,
+   .025
+  );
+  g.eyes.forEach(({eye,pupil})=>{
+   const eyeY=surprised?.115:.105;
+   eye.scale.set(.09,eyeY,.045);
+   pupil.position.y=surprised?-.005:.04;
+  });
+  g.brows.forEach((b,i)=>{b.rotation.z=surprised?(i===0?.16:-.16):0;b.position.y=surprised?.18:.17;});
+  g.buttCheeks.forEach(c=>updateSoftBody(c,dt));
+ });
+ // Robot arms animate and multi-slap several guests in a single cycle.
+ if(S.robot){S.robotTime+=dt;robotPulse+=dt*5;robotArms.forEach((a,i)=>{a.pivot.rotation.x+=(Math.sin(robotPulse+i*1.7)*.035-a.pivot.rotation.x)*Math.min(1,dt*5);});if(S.robotTime>Math.max(1.5,5.2/(1+S.robot*.24))){S.robotTime=0;const available=S.guests.filter(g=>g.cd<=0).sort(()=>R()-.5).slice(0,Math.min(S.guests.length,Math.min(3+S.robot,6)));available.forEach((g,i)=>{setTimeout(()=>{spank(g,true);const arm=robotArms.find(a=>a.slot===g.slot);if(arm){arm.hit=1;arm.pivot.rotation.x=-.92;setTimeout(()=>{arm.hit=0;},420);}},i*110);});}}
+ // Auto jar processor converts gas into jars with a visible rotating wheel.
+ if(S.processor){S.autoTime+=dt;procWheel.rotation.z+=dt*2.5;if(S.autoTime>Math.max(1.15,4.5/(1+S.processor*.35+S.processorSpeed*.72))){S.autoTime=0;const n=Math.min(Math.floor(S.gas/10),1+Math.floor(S.processor/2));if(n>0){processGasIntoJars(n);updateStockVisuals(.3);showFx(new THREE.Vector3(8.4,2,-7),S.dirtyJars?'CHECK JAR!':'JAR MADE!',S.dirtyJars?'#b8793d':'#8cffd4');}}}
+ // Roaming visitors are captured by the bubble launcher or an owned Auto Bubble Gate.
+ updateCaptureTargets(dt,now);
+ // Passive chamber extraction: roof vents pull gas from the whole occupied capsule into the manifold.
+ S.passiveGasTime+=dt;if(S.guests.length&&S.passiveGasTime>=2.2){S.passiveGasTime=0;const output=S.guests.length*S.passiveGas*S.gasMultiplier*2.2;const added=Math.min(Math.max(0,S.cap-S.gas),output);S.gas+=added;if(added>.18){const source=S.guests[Math.floor(R()*S.guests.length)];fartIntoTube(source,false);}}
+ // Shoppers physically walk to the jar pods and buy stocked jars.
+ updateShoppers(dt,now);
+ // Ambient floating bubbles and colored light accents make the spa feel active.
+ ambientOrbs.forEach(o=>{o.mesh.position.y=o.baseY+Math.sin(now*.0008+o.phase)*.22;o.mesh.rotation.y+=dt*.2;});
+ // Context actions only appear when the player is physically beside the laptop or machine.
+ refreshInteraction();
+ // Guests pay a small entry fee over time; keep the tycoon ticking.
+ S.duesTime+=dt;if(S.duesTime>=1){S.money+=S.guests.length*S.dues*S.incomeMultiplier+S.flatIncome;S.duesTime=0;}
+ // Tiny floating farts travel through the transparent branch and main tube to the processor.
+ for(let i=particles.length-1;i>=0;i--){
+  const p=particles[i];
+  if(p.kind==='cloud'){
+   p.age+=dt;const t=Math.min(1,p.age/p.duration),scale=.07+t*.22;
+   p.mesh.scale.set(scale*(1+.2*Math.sin(p.age*20+p.seed)),scale*.82,scale);
+   p.mesh.position.y=p.origin.y+t*.22;p.mesh.material.opacity=(1-t)*.45;
+   if(t>=1){scene.remove(p.mesh);p.mesh.geometry?.dispose?.();p.mesh.material?.dispose?.();particles.splice(i,1);}continue;
+  }
+  if(p.kind==='impactDrop'){
+   p.age+=dt;const t=Math.min(1,p.age/p.duration);p.velocity.y-=p.gravity*dt;p.mesh.position.addScaledVector(p.velocity,dt);
+   p.mesh.rotation.z+=(p.spin||0)*dt;p.mesh.rotation.x+=(p.spin||0)*.4*dt;
+   const fade=1-t;p.mesh.material.opacity=(p.mesh.material.opacity>.7?.88:.62)*fade;
+   p.mesh.scale.set(p.base.x*(.85+.2*Math.sin(t*Math.PI)),p.base.y*(.85+.2*Math.sin(t*Math.PI)),p.base.z);
+   if(t>=1){scene.remove(p.mesh);p.mesh.geometry?.dispose?.();p.mesh.material?.dispose?.();particles.splice(i,1);}continue;
+  }
+  if(p.kind==='impactBlob'){
+   p.age+=dt;const t=Math.min(1,p.age/p.duration),pop=Math.sin(t*Math.PI);
+   p.mesh.position.addScaledVector(p.velocity,dt);p.mesh.scale.set(p.base.x*(1+pop*.75),p.base.y*(1+pop*.55),p.base.z*(1+pop*.25));
+   p.mesh.material.opacity=.72*(1-t);
+   if(t>=1){scene.remove(p.mesh);p.mesh.geometry?.dispose?.();p.mesh.material?.dispose?.();particles.splice(i,1);}continue;
+  }
+  if(p.kind==='impactRing'){
+   p.age+=dt;const t=Math.min(1,p.age/p.duration);p.mesh.scale.setScalar(1+t*2.8);p.mesh.material.opacity=.78*(1-t);
+   if(t>=1){scene.remove(p.mesh);p.mesh.geometry?.dispose?.();p.mesh.material?.dispose?.();particles.splice(i,1);}continue;
+  }
+  p.t+=dt/p.duration;
+  if(p.t<0)continue;
+  const t=Math.min(1,p.t);p.mesh.position.copy(p.curve.getPoint(t));
+  const pulse=.82+.22*Math.sin(t*Math.PI*9+p.seed);p.mesh.scale.setScalar((.095+Math.sin(t*Math.PI)*.055)*pulse);
+  p.mesh.material.opacity=.92*(1-Math.max(0,t-.92)/.08);
+  if(p.t>=1){scene.remove(p.mesh);p.mesh.material.dispose();if(p.onArrive)p.onArrive();particles.splice(i,1);}
+ }
+ updateStockVisuals(dt);refresh();renderer.render(scene,camera);
+}
+// Start with two guests so the room already feels like a tycoon.
+ensureGuestPads();addGuest();guestLayout();createCaptureTarget(0);createCaptureTarget(1);createCaptureTarget(2);createShopper(0);createShopper(1);createShopper(2);createShopper(3);updateRobotVisual();refresh();renderShop();refreshInteraction();
+try{if(localStorage.getItem('tootSpaGuideDone')!=='1')openGuide();}catch(e){openGuide();}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);});
+requestAnimationFrame(animate);
+if(new URLSearchParams(location.search).has('test')){
+ window.__tootTest={
+  state:()=>({money:S.money,gas:S.gas,jars:S.jars,dirtyJars:S.dirtyJars,guests:S.guests.length,room:S.room,shoppers:shoppers.length,served:S.orders,caught:S.caught,passiveGas:S.passiveGas,owned:{...S.ownedBuilds}}),
+  moveTo:(x,z)=>{player.pos.set(x,1.68,z);camera.position.copy(player.pos);refreshInteraction();},
+  interact:()=>performInteraction(),
+  openLaptop:()=>openLaptop(),
+  shopOpen:()=>$('panel').classList.contains('open'),
+  lastSlapStyle:()=>lastSlapStyle?.id||null,
+  hitStyles:(count=5)=>{const out=[],g=S.guests[0];for(let i=0;i<count;i++){g.cd=0;if(spank(g,false))out.push(g.lastSlapStyle);}return out;},
+  buy:id=>{const item=[...upgrades,...buildItems,...researchItems,...contractItems].find(v=>v.id===id);return item?purchaseShopItem(item):false;},
+  addGas:n=>{S.gas=Math.min(S.cap,S.gas+n);refresh();updateStockVisuals(.3);},
+  addCash:n=>{S.money+=n;refresh();if($('panel').classList.contains('open'))renderShop();},
+  addJars:n=>{S.jars+=n;updateStockVisuals(.3);refresh();},
+  hit:()=>spank(S.guests[0]),
+  testGuideEvent:event=>markTutorialEvent(event),
+  captureAll:()=>{let n=0;for(const t of [...captureTargets])if(t.state==='roam'&&beginBubbleCapture(t))n++;return n;},
+  buildCatalog:()=>buildItems.map(v=>v.id),
+  researchCatalog:()=>researchItems.map(v=>v.id),
+  contractCatalog:()=>contractItems.map(v=>v.id),
+  catalogCounts:()=>({machines:upgrades.length,build:buildItems.length,research:researchItems.length,contracts:contractItems.length,total:upgrades.length+buildItems.length+researchItems.length+contractItems.length}),
+  captureTargetCount:()=>captureTargets.filter(t=>t.state==='roam').length,
+  launcherScale:()=>bubbleLauncher.scale.x,
+  guestBayFacing:()=>S.guests.map(g=>({slot:g.slot,yaw:g.group.rotation.y,x:g.group.position.x,z:g.group.position.z})),
+  capture:()=>{const t=captureTargets.find(v=>v.state==='roam');return t?beginBubbleCapture(t):false;},
+  guideStepCount:()=>guideSteps.length,
+  guideOpen:()=>$('tutorialOverlay').classList.contains('open'),
+  buildVisualCount:()=>buildVisuals.length,
+  passiveGas:()=>S.passiveGas,
+  noBodyHose:()=>!S.guests.some(g=>g.group.children.some(c=>c.geometry&&c.geometry.type==='TorusGeometry'&&c.position?.z>.6)),
+  robotHandCount:()=>robotArms.filter(a=>a.hand&&a.hand.children.length>=6).length,
+  robotArmCount:()=>robotArms.length,
+  deformation:()=>Math.max(...S.guests[0].buttCheeks.map(c=>c.displacement.reduce((m,v)=>Math.max(m,Math.abs(v)),0))),
+  contaminate:()=>{S.jars++;S.dirtyJars++;updateStockVisuals(.3);refresh();},
+  frame:(count=120)=>{let t=performance.now();for(let i=0;i<count;i++){t+=1000/60;animate(t);}},
+  at:(x,z)=>distanceXZ(x,z)
+ };
+}
+})();
+</script>
+</body>
+</html>
+Displaying Toot_Spa_Tycoon_3D_BubbleCapture_Ultimate 2.html.
